@@ -41,7 +41,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 SCORES = os.path.join(REPO, 'scores')
 THUMBS = os.path.join(SCORES, 'thumb')
 SOURCE = os.path.join(REPO, 'tools', 'source')
-VER = 4
+VER = 5        # 5: 2026-12-04 16분쉼표 리듬 패턴 다양화
 BASE_NO = 1400
 PER_STAGE = 25
 

@@ -10,7 +10,8 @@ THUMBS = os.path.join(REPO, 'scores', 'thumb')
 os.makedirs(SCORES, exist_ok=True)
 os.makedirs(THUMBS, exist_ok=True)
 
-ASSET_VER = '17'   # 악보를 다시 조판할 때 올린다 (브라우저 캐시 무효화)
+ASSET_VER = '18'   # 악보를 다시 조판할 때 올린다 (브라우저 캐시 무효화)
+                   # 18: 2026-12-04 16분쉼표 리듬 패턴 다양화
 
 
 def band(no):
