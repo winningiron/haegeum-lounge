@@ -1,0 +1,2587 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+해금 초견 웹 라운지 - 시범 30곡 악보 생성기
+Verovio(Leland) + resvg_py + PyMuPDF, work/make_haegeum_v6_sample42.py 의 조판 규칙을 그대로 따른다.
+"""
+import os, io, re, json, math, random, sys
+from fractions import Fraction
+import xml.etree.ElementTree as ET
+
+import verovio, resvg_py, fitz
+from PIL import Image, ImageDraw, ImageFont
+
+# 안쪽 시가 단위는 1/12 쿼터(=16분음표 3)다. 5·7·9연음과 32분음표는 이 단위에서
+# 정수가 아니므로 Fraction 으로 정확히 들고 다니고, MusicXML 로 내보낼 때만
+# divisions 를 곱해 정수로 만든다.
+#   2520 = 2^3·3^2·5·7  →  32분(3/2) · 5연음(12/5, 24/5, 6/5, 18/5) ·
+#                          7연음(12/7 …) · 9연음(4/3, 8/3, 2) 이 모두 정수가 된다.
+DIV = 12
+DIV_XML = 2520
+XT = DIV_XML // DIV          # 안쪽 시가 -> MusicXML duration 배율 (210)
+FONT_KR = "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf"
+
+# ----------------------------------------------------------------------------
+# 기본 자료
+# ----------------------------------------------------------------------------
+LETTER_SEMI = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+IDX_LETTER = 'CDEFGAB'
+FLAT_ORDER = 'BEADGCF'
+SHARP_ORDER = 'FCGDAEB'
+
+KEY_FIFTHS = {'C': 0, 'F': -1, 'Bb': -2, 'Eb': -3, 'Ab': -4, 'Db': -5, 'Gb': -6,
+              'G': 1, 'D': 2}
+KEY_LABEL = {'C': 'C', 'F': 'F', 'Bb': 'B♭', 'Eb': 'E♭', 'Ab': 'A♭', 'Db': 'D♭', 'Gb': 'G♭',
+             'G': 'G', 'D': 'D'}
+
+
+def key_alters(fifths):
+    d = {c: 0 for c in 'CDEFGAB'}
+    if fifths < 0:
+        for c in FLAT_ORDER[:-fifths]:
+            d[c] = -1
+    elif fifths > 0:
+        for c in SHARP_ORDER[:fifths]:
+            d[c] = 1
+    return d
+
+
+def midi_of(letter, octv, alter):
+    return 12 * (octv + 1) + LETTER_SEMI[letter] + alter
+
+
+LOW_MIDI, HIGH_MIDI = 57, 84          # A3 ~ C6
+
+# 한 곡 = 7단, A4 세로 한 페이지.
+# 12/8 마디가 들어간 줄은 한 줄 5마디까지만 (음표가 빽빽해지지 않게),
+# 나머지 줄은 한 줄 8마디. 그래서 곡마다 마디 수와 줄 나눔이 달라진다.
+TOTAL_MEASURES = 56                        # 12/8 이 없는 곡의 기본값
+MEASURES_PER_SYSTEM = 8
+SYSTEMS_PER_PAGE = 7
+MAX_TWELVE_EIGHT_PER_SYSTEM = 5            # 12/8 마디가 있는 줄의 최대 마디 수
+MAX_FOUR_FOUR_PER_SYSTEM = 6               # 4/4 마디가 들어간 줄의 4/4 마디 수
+SYSTEM_BREAKS = tuple(1 + i * MEASURES_PER_SYSTEM for i in range(1, SYSTEMS_PER_PAGE))
+
+
+def tonic_pc(fifths):
+    return (7 * fifths) % 12
+
+
+# ----------------------------------------------------------------------------
+# 리듬 어휘
+# ----------------------------------------------------------------------------
+BASIS = {
+    'w':  dict(dur=48, ntype='whole'),
+    'dh': dict(dur=36, ntype='half', dot=True),
+    'h':  dict(dur=24, ntype='half'),
+    'dq': dict(dur=18, ntype='quarter', dot=True),
+    'q':  dict(dur=12, ntype='quarter'),
+    'de': dict(dur=9, ntype='eighth', dot=True),
+    'e':  dict(dur=6, ntype='eighth'),
+    's':  dict(dur=3, ntype='16th'),
+    'te': dict(dur=4, ntype='eighth', tup=(3, 2)),
+    'tq': dict(dur=8, ntype='quarter', tup=(3, 2)),
+    # --- 32분음표 · 긴 연음 (151~190 · 241~300번) ----------------------------
+    # p: 4분음표 한 박(12)을 나누는 16분 연음, q: 두 박(24)을 나누는 8분 연음,
+    # x: 8분음표 한 칸(6)을 나누는 32분 연음, z: 복합 박자 한 박(점4분음표=18) 연음
+    'ts': dict(dur=Fraction(3, 2), ntype='32nd'),                  # 32분음표 런 (한 박에 8개)
+    'p5': dict(dur=Fraction(12, 5), ntype='16th', tup=(5, 4)),
+    'p6': dict(dur=2, ntype='16th', tup=(6, 4)),
+    'p7': dict(dur=Fraction(12, 7), ntype='16th', tup=(7, 4)),
+    'p9': dict(dur=Fraction(8, 3), ntype='16th', tup=(9, 8)),     # 2박을 걸친 9연음
+    'q5': dict(dur=Fraction(24, 5), ntype='eighth', tup=(5, 4)),  # 2박을 걸친 5연음
+    'q7': dict(dur=Fraction(24, 7), ntype='eighth', tup=(7, 4)),  # 2박을 걸친 7연음
+    'x5': dict(dur=Fraction(6, 5), ntype='32nd', tup=(5, 4)),
+    'x6': dict(dur=1, ntype='32nd', tup=(6, 4)),
+    'x7': dict(dur=Fraction(6, 7), ntype='32nd', tup=(7, 4)),
+    'x9': dict(dur=Fraction(4, 3), ntype='32nd', tup=(9, 8)),
+    'z5': dict(dur=Fraction(18, 5), ntype='16th', tup=(5, 6)),
+    'z7': dict(dur=Fraction(18, 7), ntype='16th', tup=(7, 6)),
+    'z9': dict(dur=2, ntype='16th', tup=(9, 6)),
+    'rq': dict(dur=12, ntype='quarter', rest=True),
+    'rh': dict(dur=24, ntype='half', rest=True),
+    'rdq': dict(dur=18, ntype='quarter', rest=True, dot=True),
+    're': dict(dur=6, ntype='eighth', rest=True),
+    'rs': dict(dur=3, ntype='16th', rest=True),
+}
+
+METER_TOTAL = {(4, 4): 48, (3, 4): 36, (2, 4): 24,
+               (12, 8): 72, (9, 8): 54, (6, 8): 36,
+               (5, 8): 30, (7, 8): 42}
+METER_LABEL = {(4, 4): '4/4', (3, 4): '3/4', (2, 4): '2/4',
+               (12, 8): '12/8', (9, 8): '9/8', (6, 8): '6/8',
+               (5, 8): '5/8', (7, 8): '7/8'}
+
+
+def tokens(txt):
+    return txt.split()
+
+
+def expand(txt):
+    """패턴 문자열 -> 리듬 아이템 목록 (피치 없음)."""
+    items = []
+    for tk in tokens(txt):
+        b = dict(BASIS[tk])
+        it = dict(dur=b['dur'], ntype=b['ntype'], dot=b.get('dot', False),
+                  rest=b.get('rest', False), tup=b.get('tup'))
+        items.append(it)
+    # tuplet 표시 부여: 같은 연음 비율이 이어져도 **한 무리의 자연 길이**를 넘으면
+    # 새 무리로 끊는다 (5연음 둘은 5+5 두 무리이지 "10" 한 무리가 아니다).
+    i = 0
+    while i < len(items):
+        if items[i]['tup']:
+            ratio = items[i]['tup']
+            span = items[i]['dur'] * ratio[0]     # 이 무리가 채우는 길이
+            acc = items[i]['dur']
+            j = i
+            while (j + 1 < len(items) and items[j + 1]['tup'] == ratio
+                   and acc < span):
+                j += 1
+                acc += items[j]['dur']
+            for k in range(i, j + 1):
+                items[k]['tuplet'] = 'start' if k == i else ('stop' if k == j else 'mid')
+            i = j + 1
+        else:
+            i += 1
+    total = sum(it['dur'] for it in items)
+    return items, total
+
+
+# 패턴 풀: (패턴, 태그)
+POOLS = {
+    (4, 4): [
+        ("q q q q", ""),
+        ("e e q q q", ""),
+        ("e e q e e q", ""),
+        ("q de s q q", "dot16"),
+        ("de s e e q q", "dot16"),
+        ("q rq q q", "rest_mid"),
+        ("q rs s e q q", "rest_mid"),
+        ("s s s s e e q q", "run"),
+        ("e e e e e e e e", "run"),
+        ("q e e e e q", ""),
+        ("h q q", "long"),
+        ("e e q h", "long"),
+        ("q q e e q", ""),
+        ("e re q q q", "rest_mid"),
+        ("e s s q e e q", ""),
+        ("tq tq tq q q", "trip"),
+        ("q te te te q q", "trip"),
+        ("q q te te te q", "trip"),
+        ("rq q e e q", "rest_start"),
+    ],
+    (3, 4): [
+        ("q q q", ""),
+        ("e e q q", ""),
+        ("q e e q", ""),
+        ("de s q q", "dot16"),
+        ("q rq q", "rest_mid"),
+        ("e re q q", "rest_mid"),
+        ("h q", "long"),
+        ("q h", "long"),
+        ("s s s s e e q", "run"),
+        ("e e e e q", "run"),
+        ("te te te q q", "trip"),
+        ("q te te te q", "trip"),
+        ("q de s q", "dot16"),
+        ("e e e e e e", "run"),
+        ("rq q q", "rest_start"),
+        ("e e q rq", "rest_mid"),
+    ],
+    (2, 4): [
+        ("q q", ""),
+        ("e e q", ""),
+        ("q e e", ""),
+        ("de s q", "dot16"),
+        ("s s s s q", "run"),
+        ("e e e e", "run"),
+        ("rq q", "rest_start"),
+        ("e re q", "rest_mid"),
+        ("te te te q", "trip"),
+        ("rs s e q", "rest_mid"),
+        ("q rq", "rest_mid"),
+    ],
+    # 복합 박자(6/8·9/8·12/8): 한 박(3/8 = 점4분음표)마다 리듬 덩어리가
+    # 스스로 완결되도록 짠다. [8분+8분쉼표+8분] 처럼 깃발이 따로 떨어진
+    # 모양은 쓰지 않는다 (staff_group_ok 가 검사한다).
+    (12, 8): [
+        ("dq dq dq dq", ""),
+        ("q e q e q e q e", ""),
+        ("e e e e e e e e e e e e", "run"),
+        ("dq e e e dq dq", ""),
+        ("q e e e e dq dq", ""),
+        ("dq re e e dq dq", "rest_mid"),
+        ("de s e dq dq dq", "dot16"),
+        ("de s e de s e dq dq", "dot16"),
+        ("q e de s e dq dq", "dot16"),
+        ("e e e q e dq dq", "run"),
+        ("q e q e dq dq", ""),
+        ("dq dq q e q e", "long"),
+        ("re e e dq dq dq", "rest_start"),
+        ("dq q e q e dq", "long"),
+        ("dq rdq dq dq", "rest_mid"),
+    ],
+    (6, 8): [
+        ("dq dq", ""),
+        ("q e q e", ""),
+        ("e e e e e e", "run"),
+        ("q e e e e", ""),
+        ("e e e q e", "run"),
+        ("q e dq", ""),
+        ("dq q e", ""),
+        ("de s e dq", "dot16"),
+        ("de s e q e", "dot16"),
+        ("q e de s e", "dot16"),
+        ("e e e de s e", "dot16"),
+        ("de s e re e e", "dot16"),
+        ("dq re e e", "rest_mid"),
+        ("re e e dq", "rest_start"),
+        ("q e re e e", "rest_mid"),
+        ("dq e e e", "long"),
+        ("e e e dq", "long"),
+        ("rdq e e e", "rest_start"),
+    ],
+    (9, 8): [
+        ("dq dq dq", ""),
+        ("q e q e q e", ""),
+        ("e e e e e e e e e", "run"),
+        ("de s e dq dq", "dot16"),
+        ("de s e de s e dq", "dot16"),
+        ("q e de s e dq", "dot16"),
+        ("dq re e e dq", "rest_mid"),
+        ("re e e dq dq", "rest_start"),
+        ("e e e q e dq", "run"),
+        ("dq dq q e", "long"),
+        ("q e dq dq", ""),
+        ("q e q e dq", ""),
+        ("dq rdq dq", "rest_mid"),
+    ],
+    # 5/8 = 3+2, 7/8 = 3+2+2 로 묶는다.
+    (5, 8): [
+        ("dq q", ""),
+        ("dq e e", ""),
+        ("q e q", ""),
+        ("q e e e", ""),
+        ("e e e q", "run"),
+        ("e e e e e", "run"),
+        ("re e e q", "rest_start"),
+        ("re e e e e", "rest_start"),
+        ("de s e q", "dot16"),
+        ("de s e e e", "dot16"),
+        ("rdq q", "rest_start"),
+    ],
+    (7, 8): [
+        ("dq q q", ""),
+        ("dq q e e", ""),
+        ("q e q q", ""),
+        ("q e q e e", ""),
+        ("q e e e q", ""),
+        ("e e e q q", "run"),
+        ("e e e q e e", "run"),
+        ("e e e e e e e", "run"),
+        ("de s e q q", "dot16"),
+        ("de s e q e e", "dot16"),
+        ("e e e rq q", "rest_mid"),
+        ("dq rq q", "rest_mid"),
+        ("rdq q q", "rest_start"),
+    ],
+}
+
+for _meter, _pool in POOLS.items():
+    for _txt, _tag in _pool:
+        _items, _tot = expand(_txt)
+        assert _tot == METER_TOTAL[_meter], (_meter, _txt, _tot)
+
+
+# 복합·비대칭 박자에서 한 박 안에 들어와야 하는 리듬 덩어리.
+# 한 음이 박 경계를 넘거나, 쉼표에 끼어 깃발만 남은 8분음표가 생기면
+# 초견이 어려워지므로 아예 규칙으로 막는다.
+BEAT_GROUP_OK = {
+    18: {('dq',), ('q', 'e'), ('e', 'e', 'e'), ('re', 'e', 'e'),
+         ('de', 's', 'e'), ('rdq',)},
+    12: {('q',), ('dq',), ('e', 'e'), ('re', 'e'), ('rq',), ('de', 's')},
+}
+
+
+def staff_group_violations(txt, meter, groups=None):
+    """패턴이 박마다 완결된 덩어리로 나뉘는지 검사한다 (위반 목록 반환).
+
+    groups 를 주면 그 묶음 경계를 기준으로 본다 (5/8 2+3, 12/8 2+2+2+3+3 등).
+    연음 무리(5·6·7·9연음·2박을 걸친 연음)는 하나의 덩어리로 본다. 무리는
+    박 경계에서 시작해 박 경계에서 끝나야 한다.
+    """
+    items, _ = expand(txt)
+    bounds = beat_bounds(meter, groups)
+    toks = tokens(txt)
+    starts = []
+    t = 0
+    for it in items:
+        starts.append(t)
+        t += it['dur']
+    atoms = []                       # (시작, 길이, 토큰) — 연음 무리는 '<tup>' 하나로
+    k = 0
+    while k < len(toks):
+        if items[k].get('tuplet') == 'start':
+            j = k
+            while items[j].get('tuplet') != 'stop':
+                j += 1
+            atoms.append((starts[k], sum(items[x]['dur'] for x in range(k, j + 1)), '<tup>'))
+            k = j + 1
+        else:
+            atoms.append((starts[k], items[k]['dur'], toks[k]))
+            k += 1
+    per_beat = {}
+    for st, dur, tok in atoms:
+        end = st + dur
+        if tok == '<tup>':
+            # 연음 무리는 그 안에서 박이 끊기면 안 된다. 박을 통으로 걸치는
+            # 무리(2박짜리 9연음·8분 5연음)는 양 끝이 박 경계여야 하고,
+            # 한 박 안의 작은 무리(32분 6연음 등)는 박을 넘지만 않으면 된다.
+            inner = [x for x in bounds[1:-1] if st < x < end]
+            if inner and not (st in bounds[:-1] and end in bounds[1:]):
+                return [f"연음@{st}가 박 경계에 걸림"]
+            for i in range(len(bounds) - 1):
+                if bounds[i] < end and st < bounds[i + 1]:
+                    per_beat.setdefault(i, []).append('<tup>')
+            continue
+        bi = None
+        for i in range(len(bounds) - 1):
+            if bounds[i] <= st < bounds[i + 1]:
+                bi = i
+                break
+        if bi is None:
+            return [f"{tok}@{st} 박 없음"]
+        if end > bounds[bi + 1]:
+            return [f"{tok}@{st} 박 경계를 넘음"]
+        per_beat.setdefault(bi, []).append(tok)
+    bad = []
+    for bi, seq in per_beat.items():
+        ln = bounds[bi + 1] - bounds[bi]
+        if '<tup>' in seq:
+            continue                 # 연음 무리가 들어간 박은 세포 검사에서 뻐준다
+        if tuple(seq) not in BEAT_GROUP_OK[ln]:
+            bad.append(f"{bi + 1}번째 박 {' '.join(seq)}")
+    return bad
+
+
+CADENCE = {(4, 4): "q q h", (3, 4): "q h", (2, 4): "q q",
+           (12, 8): "dq dq dq dq", (9, 8): "dq dq dq",
+           (6, 8): "dq dq", (5, 8): "dq q", (7, 8): "dq q q"}
+
+
+# ----------------------------------------------------------------------------
+# 박 묶음(beat grouping) — 5/8·7/8·12/8 한 마디를 8분음표 몇 개씩 묶는가
+# ----------------------------------------------------------------------------
+# 악보의 빔 묶음 · 리듬 분할 · 슬러 시작 자리 · 메트로놈 중강이 모두 이 묶음을 따른다.
+# 001~100 은 기본 묶음만 쓰고, 101~200 은 cfg 에 따라 변형 묶음을 섞는다
+# (grouping_plan() 참고). 곡마다 마디별 묶음은 build_piece() 가 마디 정보에 실어
+# extract_timeline.py 가 타임라인 `g` 필드로 옮긴다.
+DEFAULT_GROUPS = {
+    (6, 8): (3, 3),
+    (9, 8): (3, 3, 3),
+    (5, 8): (3, 2),
+    (7, 8): (3, 2, 2),
+    (12, 8): (3, 3, 3, 3),
+}
+
+VARIANT_GROUPS = {
+    (5, 8): [(2, 3)],
+    (7, 8): [(2, 3, 2), (2, 2, 3)],
+    (12, 8): [(2, 2, 2, 3, 3), (3, 2, 2, 2, 3), (3, 3, 2, 2, 2), (2, 2, 2, 2, 2, 2)],
+}
+
+# 그룹 하나(8분음표 2개 = 12 · 3개 = 18) 안에서 스스로 완결되는 리듬 세포.
+# BEAT_GROUP_OK 와 같은 덩어리이며, 변형 묶음 마디의 리듬은 이 세포를 이어 붙여 만든다.
+GROUP_CELLS = {
+    12: ['q', 'e e', 'de s', 're e', 'rq'],
+    18: ['dq', 'q e', 'e e e', 're e e', 'de s e', 'rdq'],
+}
+
+
+def beat_bounds(meter, groups=None):
+    """한 마디의 박 경계(1/12 쿼터 단위). groups 를 주면 그 묶음을 따른다."""
+    gs = tuple(groups) if groups else DEFAULT_GROUPS.get(meter)
+    if gs:
+        assert sum(gs) * 6 == METER_TOTAL[meter], (meter, gs)
+        out = [0]
+        for k in gs:
+            out.append(out[-1] + k * 6)
+        return out
+    b, bt = meter
+    if bt == 4:
+        return [i * 12 for i in range(b + 1)]
+    raise ValueError(meter)
+
+
+def cadence_for(meter, groups=None):
+    """마침꼴 패턴. 변형 묶음이면 그 묶음 경계에 맞는 마침꼴을 쓴다."""
+    if groups:
+        return CADENCE_BY_GROUP.get((meter, tuple(groups))) or group_pool(meter, groups)[0][0]
+    return CADENCE[meter]
+
+
+CADENCE_BY_GROUP = {
+    ((5, 8), (2, 3)): 'q dq',
+    ((7, 8), (2, 3, 2)): 'q dq q',
+    ((7, 8), (2, 2, 3)): 'q q dq',
+    ((12, 8), (2, 2, 2, 3, 3)): 'q q q dq dq',
+    ((12, 8), (3, 2, 2, 2, 3)): 'dq q q q dq',
+    ((12, 8), (3, 3, 2, 2, 2)): 'dq dq q q q',
+    ((12, 8), (2, 2, 2, 2, 2, 2)): 'q q q q q q',
+}
+
+
+def _pool_tag(items):
+    """리듬 세포 조합의 성격 — pick_pattern 의 태그 선호에 쓴다."""
+    if any(it['rest'] for it in items):
+        return 'rest_mid'
+    if any(it.get('dot') for it in items):
+        return 'dot16'
+    if all(it['dur'] <= 6 for it in items):
+        return 'run'
+    if all(it['dur'] >= 12 for it in items):
+        return 'long'
+    return ''
+
+
+_POOL_CACHE = {}
+
+
+def group_pool(meter, groups, n=14):
+    """그룹 배열에 맞춘 리듬 패턴 목록 [(패턴, 태그)].
+
+    그룹마다 GROUP_CELLS 에서 세포를 하나씩 골라 이어 붙이므로, 모든 패턴이
+    그룹 경계에서 끊긴다 (staff_group_violations 로 다시 확인한다).
+    같은 박자·묶음이면 언제나 같은 목록이 나오도록 시드를 고정한다.
+    """
+    key = (meter, tuple(groups))
+    if key in _POOL_CACHE:
+        return _POOL_CACHE[key]
+    lists = [GROUP_CELLS[k * 6] for k in groups]
+    rng = random.Random(meter[0] * 100 + meter[1] * 7 + sum(groups) * 13 + len(groups))
+    pats, seen = [], set()
+
+    def add(seq):
+        txt = ' '.join(seq)
+        if txt in seen:
+            return
+        items, tot = expand(txt)
+        if tot != METER_TOTAL[meter]:
+            return
+        if staff_group_violations(txt, meter, groups):
+            return
+        seen.add(txt)
+        pats.append((txt, _pool_tag(items)))
+
+    # 같은 세포를 끝까지 쓰는 기본형(가장 읽기 쉬운 모양)
+    for cell in GROUP_CELLS[groups[0] * 6]:
+        if all(cell in c for c in lists):
+            add([cell] * len(lists))
+    # 그룹마다 세포를 섞은 변형 (앞 그룹의 세포가 그대로 반복되지 않게)
+    tries = 0
+    while len(pats) < n and tries < n * 40:
+        tries += 1
+        seq = [rng.choice(c) for c in lists]
+        if len(seq) > 1 and seq[0] == seq[1] and seq[0] not in ('q', 'dq'):
+            continue
+        add(seq)
+    if not pats:                       # 이론상 나올 수 없지만 안전하게
+        add([c[0] for c in lists])
+    _POOL_CACHE[key] = pats
+    return pats
+
+
+for _meter in ((6, 8), (9, 8), (12, 8), (5, 8), (7, 8)):
+    for _txt, _tag in POOLS[_meter]:
+        _bad = staff_group_violations(_txt, _meter)
+        assert not _bad, (METER_LABEL[_meter], _txt, _bad)
+
+# 변형 묶음 리듬 풀·마침꼴이 모두 그룹 경계를 지키는지 시작할 때 확인한다
+for _meter, _vars in VARIANT_GROUPS.items():
+    assert DEFAULT_GROUPS[_meter]
+    for _gs in _vars:
+        for _txt, _tag in group_pool(_meter, _gs):
+            _bad = staff_group_violations(_txt, _meter, _gs)
+            assert not _bad, (METER_LABEL[_meter], _gs, _txt, _bad)
+        _cad = cadence_for(_meter, _gs)
+        _items, _tot = expand(_cad)
+        assert _tot == METER_TOTAL[_meter], (_meter, _gs, _cad)
+        assert not staff_group_violations(_cad, _meter, _gs), (_meter, _gs, _cad)
+
+
+# ----------------------------------------------------------------------------
+# 긴 연음 · 32분 패시지 전용 풀 (2026-11-29 · 151~190 · 241~300번)
+# ----------------------------------------------------------------------------
+# 5·6·7·9연음과 32분음표 패시지, 2박을 걸친 5연음(8분)·7연음(8분)·9연음(16분)을
+# 담는다. `cfg['tuplet_at']` / `cfg['run32_at']` 로 지정한 마디에서만 쓰므로
+# 기존 1~150·191~240번 곡의 리듬은 하나도 바뀌지 않는다.
+#
+# 표기·재생이 정확하도록 맞춰 둔 것
+#   - 한 박을 나누는 연음은 그 박 안에서 끝나고, 2박짜리 연음은 두 박을 다 채운다
+#     (모든 마디 합 = 박자×divisions, 연음 무리 안 시가 균일).
+#   - 복합 박자(6/8·9/8·12/8)의 연음은 점4분음표 한 박(18)을 나눈다.
+_TUP_RUN = {'p5': 5, 'p6': 6, 'p7': 7, 'p9': 9, 'q5': 5, 'q7': 7,
+            'x5': 5, 'x6': 6, 'x7': 7, 'x9': 9, 'ts': 8, 'z5': 5, 'z7': 7, 'z9': 9}
+
+
+def _tpat(*blocks):
+    """연음 블록 이름(p5 등)은 그 음수만큼 늘어놓고, 나머지는 그대로 잇는다."""
+    out = []
+    for b in blocks:
+        out.extend([b] * _TUP_RUN[b] if b in _TUP_RUN else b.split())
+    return " ".join(out)
+
+
+TUPLET_POOLS = {
+    # 연음 하나에 긴 음을 붙여 한 마디의 음 수를 일반 마디(5~7개)에 가깝게 두었다.
+    # 한 줄 6마디 안에 연음 마디가 하나 들어가도 간격이 눌리지 않는다.
+    (4, 4): [
+        (_tpat('p5', 'h', 'q'), "tup5"),
+        (_tpat('p5', 'dq', 'dq'), "tup5"),
+        (_tpat('h', 'p5', 'q'), "tup5"),
+        (_tpat('q', 'p5', 'h'), "tup5"),
+        (_tpat('p6', 'h', 'q'), "tup6"),
+        (_tpat('q', 'p6', 'h'), "tup6"),
+        (_tpat('p7', 'h', 'q'), "tup7"),
+        (_tpat('h', 'p7', 'q'), "tup7"),
+        (_tpat('p9', 'h'), "tup9"),
+        (_tpat('q', 'p9', 'q'), "tup9"),
+        (_tpat('q5', 'h'), "long5"),
+        (_tpat('h', 'q5'), "long5"),
+        (_tpat('q7', 'h'), "long7"),
+        (_tpat('h', 'q7'), "long7"),
+        (_tpat('ts', 'dq', 'dq'), "run32"),
+        (_tpat('ts', 'h', 'q'), "run32"),
+        (_tpat('x6', 'dq', 'q', 'q'), "run32"),
+        (_tpat('x5', 'dq', 'q', 'q'), "run32"),
+        (_tpat('x7', 'dq', 'q', 'q'), "run32"),
+        (_tpat('x9', 'h', 'q'), "run32"),
+    ],
+    (3, 4): [
+        (_tpat('p5', 'h'), "tup5"),
+        (_tpat('p5', 'q', 'q'), "tup5"),
+        (_tpat('h', 'p5'), "tup5"),
+        (_tpat('p6', 'h'), "tup6"),
+        (_tpat('q', 'p6', 'q'), "tup6"),
+        (_tpat('p7', 'h'), "tup7"),
+        (_tpat('q', 'p7', 'q'), "tup7"),
+        (_tpat('p9', 'q'), "tup9"),
+        (_tpat('q5', 'q'), "long5"),
+        (_tpat('q', 'q5'), "long5"),
+        (_tpat('q7', 'q'), "long7"),
+        (_tpat('ts', 'h'), "run32"),
+        (_tpat('x6', 'dq', 'q'), "run32"),
+        (_tpat('x9', 'h'), "run32"),
+    ],
+    (2, 4): [
+        (_tpat('p5', 'q'), "tup5"),
+        (_tpat('q', 'p5'), "tup5"),
+        (_tpat('p6', 'q'), "tup6"),
+        (_tpat('p7', 'q'), "tup7"),
+        (_tpat('p9', ), "tup9"),
+        (_tpat('q5', ), "long5"),
+        (_tpat('q7', ), "long7"),
+        (_tpat('ts', 'q'), "run32"),
+        (_tpat('x6', 'dq'), "run32"),
+        (_tpat('x9', 'q'), "run32"),
+    ],
+    # 복합 박자: 한 박(점4분음표)을 나누는 연음 — 연음 하나 + 한 박
+    (6, 8): [
+        (_tpat('z5', 'dq'), "tup5"),
+        (_tpat('dq', 'z5'), "tup5"),
+        (_tpat('z7', 'dq'), "tup7"),
+        (_tpat('dq', 'z7'), "tup7"),
+        (_tpat('z9', 'dq'), "tup9"),
+        (_tpat('dq', 'z9'), "tup9"),
+        (_tpat('dq', 'x6', 'q'), "run32"),
+        (_tpat('x6', 'q', 'dq'), "run32"),
+    ],
+    (9, 8): [
+        (_tpat('z5', 'dq', 'dq'), "tup5"),
+        (_tpat('dq', 'z5', 'dq'), "tup5"),
+        (_tpat('z7', 'dq', 'dq'), "tup7"),
+        (_tpat('z9', 'dq', 'dq'), "tup9"),
+        (_tpat('dq', 'x6', 'q', 'dq'), "run32"),
+        (_tpat('dq', 'dq', 'x6', 'q'), "run32"),
+    ],
+    (12, 8): [
+        (_tpat('z5', 'dq', 'dq', 'dq'), "tup5"),
+        (_tpat('dq', 'z5', 'dq', 'dq'), "tup5"),
+        (_tpat('z7', 'dq', 'dq', 'dq'), "tup7"),
+        (_tpat('z9', 'dq', 'dq', 'dq'), "tup9"),
+        (_tpat('dq', 'dq', 'x6', 'q', 'dq'), "run32"),
+        (_tpat('dq', 'x6', 'q', 'dq', 'dq'), "run32"),
+    ],
+    # 변박(5/8 3+2 · 7/8 3+2+2) 위의 연음 — 기본 묶음 마디에서만 쓴다
+    (5, 8): [
+        (_tpat('z5', 'q'), "tup5"),
+        (_tpat('z7', 'q'), "tup7"),
+        (_tpat('z9', 'q'), "tup9"),
+        (_tpat('dq', 'p5'), "tup5"),
+        (_tpat('z5', 'p5'), "tup5"),
+        (_tpat('q', 'x6', 'q'), "run32"),
+    ],
+    (7, 8): [
+        (_tpat('z5', 'q', 'q'), "tup5"),
+        (_tpat('z7', 'q', 'q'), "tup7"),
+        (_tpat('dq', 'p5', 'q'), "tup5"),
+        (_tpat('dq', 'q', 'p5'), "tup5"),
+        (_tpat('dq', 'x6', 'e', 'q'), "run32"),
+    ],
+}
+
+for _meter, _pool in TUPLET_POOLS.items():
+    for _txt, _tag in _pool:
+        _items, _tot = expand(_txt)
+        assert _tot == METER_TOTAL[_meter], (METER_LABEL[_meter], _txt, _tot)
+        if _meter in ((6, 8), (9, 8), (12, 8), (5, 8), (7, 8)):
+            _bad = staff_group_violations(_txt, _meter)
+            assert not _bad, (METER_LABEL[_meter], _txt, _bad)
+
+TUPLET_TAGS = {'tup5', 'tup6', 'tup7', 'tup9', 'long5', 'long7', 'run32'}
+
+
+# ----------------------------------------------------------------------------
+# MusicXML 직렬화
+# ----------------------------------------------------------------------------
+def note_xml(p, dur, ntype, dot=False, rest=False, beams=None, slurs=None, ties=None,
+             acc=None, mordent=False, trill=False, stacc=False, accent=False,
+             tenuto=False, grace=False, grace_slash=True, tuplet=None, fermata=False,
+             bow=None, tie_place=None, place=None, mordent_low=False, tup_ratio=None):
+    out = ["      <note>"]
+    if grace:
+        out.append('        <grace slash="yes"/>' if grace_slash else '        <grace/>')
+    if rest:
+        out.append("        <rest/>")
+    else:
+        letter, octv, alter = p
+        out.append("        <pitch>")
+        out.append(f"          <step>{letter}</step>")
+        if alter != 0:
+            out.append(f"          <alter>{alter}</alter>")
+        out.append(f"          <octave>{octv}</octave>")
+        out.append("        </pitch>")
+    if not grace:
+        out.append(f"        <duration>{int(round(dur * XT))}</duration>")
+    if ties:
+        for t in ties:
+            out.append(f'        <tie type="{t}"/>')
+    out.append(f"        <type>{ntype}</type>")
+    if dot:
+        out.append("        <dot/>")
+    if acc:
+        out.append(f"        <accidental>{acc}</accidental>")
+    if tuplet:
+        actual, normal = tup_ratio or (3, 2)
+        out.append(f"        <time-modification><actual-notes>{actual}</actual-notes>"
+                   f"<normal-notes>{normal}</normal-notes></time-modification>")
+    if beams:
+        for num, val in beams:
+            out.append(f'        <beam number="{num}">{val}</beam>')
+    nots = []
+    if ties:
+        # 이음줄은 기둥 반대쪽에 그린다 (stem up 이면 아래, stem down 이면 위)
+        tp = tie_place or 'above'
+        for t in ties:
+            nots.append(f'          <tied type="{t}" placement="{tp}"/>')
+    if slurs:
+        for entry in slurs:
+            typ, num = entry[0], entry[1]
+            place = entry[2] if len(entry) > 2 and entry[2] else 'above'
+            nots.append(f'          <slur type="{typ}" placement="{place}" number="{num}"/>')
+    if tuplet in ('start', 'stop'):
+        nots.append(f'          <tuplet type="{tuplet}"/>')
+    arts = []
+    ap = place or 'above'
+    if stacc:
+        arts.append(f'            <staccato placement="{ap}"/>')
+    if accent:
+        arts.append(f'            <accent placement="{ap}"/>')
+    if tenuto:
+        arts.append(f'            <tenuto placement="{ap}"/>')
+    if arts:
+        nots.append("          <articulations>\n" + "\n".join(arts) + "\n          </articulations>")
+    if fermata:
+        nots.append("          <fermata/>")
+    if bow:
+        nots.append(f"          <technical><{bow}-bow/></technical>")
+    orns = []
+    if mordent:
+        orns.append(f'<inverted-mordent placement="{ap}"/>')     # 윗모르덴트 (자기음-위음-자기음)
+    if mordent_low:
+        orns.append(f'<mordent placement="{ap}"/>')              # 아랫모르덴트 (자기음-아래음-자기음)
+    if trill:
+        orns.append(f'<trill-mark placement="{ap}"/>')
+    if orns:
+        nots.append("          <ornaments>" + "".join(orns) + "</ornaments>")
+    if nots:
+        out.append("        <notations>\n" + "\n".join(nots) + "\n        </notations>")
+    out.append("      </note>")
+    return "\n".join(out)
+
+
+def dyn(d):
+    return (f'      <direction placement="below"><direction-type><dynamics><{d}/>'
+            f'</dynamics></direction-type></direction>')
+
+
+def words_below(w, italic=True):
+    st = ' font-style="italic"' if italic else ''
+    return (f'      <direction placement="below"><direction-type>'
+            f'<words{st} font-size="9">{w}</words></direction-type></direction>')
+
+
+def tempo_xml(unit, bpm):
+    sym = "♩." if unit == "dotted-quarter" else "♩"
+    return (f'      <direction placement="above"><direction-type>'
+            f'<words font-family="Noto Sans CJK KR, DejaVu Sans, sans-serif" '
+            f'font-size="11" font-weight="bold">{sym} = {bpm}</words>'
+            f'</direction-type></direction>')
+
+
+def wedge(w):
+    return (f'      <direction placement="below"><direction-type>'
+            f'<wedge type="{w}"/></direction-type></direction>')
+
+
+# ----------------------------------------------------------------------------
+# 선율 엔진
+# ----------------------------------------------------------------------------
+class Melody:
+    def __init__(self, fifths, level, rng, lo=LOW_MIDI, hi=HIGH_MIDI, max_interval=None):
+        self.fifths = fifths
+        self.alters = key_alters(fifths)
+        self.level = level
+        self.rng = rng
+        self.lo, self.hi = lo, hi          # 연습 음역 (기초는 좁게)
+        self.max_interval = max_interval   # 기초: 1~2도, 1~3도처럼 제한
+        self.dpos = 33          # A4 부근
+        self.last_dir = 0
+        self.same_dir = 0
+        self.last_interval = 0
+        self.set_key(fifths)
+
+    def set_key(self, fifths):
+        """곡 중간 조바꿈: 그 마디부터 새 조의 임시표·으뜸음으로 표기한다."""
+        self.fifths = fifths
+        self.alters = key_alters(fifths)
+        self.tpc = tonic_pc(fifths)
+        self.chord_pcs = [(self.tpc + x) % 12 for x in (0, 4, 7)]
+        self.dom_pcs = [(self.tpc + 7 + x) % 12 for x in (0, 4, 7)]
+
+    def pitch_of(self, dpos):
+        letter = IDX_LETTER[dpos % 7]
+        octv = dpos // 7
+        return (letter, octv, self.alters[letter])
+
+    def midi(self, dpos):
+        p = self.pitch_of(dpos)
+        return midi_of(*p)
+
+    def in_range(self, dpos):
+        return self.lo <= self.midi(dpos) <= self.hi
+
+    def dpos_near(self, midi_target):
+        """그 음높이에 가장 가까운 계이름 자리(dpos)."""
+        best, gap = 33, 999
+        for dpos in range(20, 60):
+            dd = abs(self.midi(dpos) - midi_target)
+            if dd < gap:
+                best, gap = dpos, dd
+        return best
+
+    def dpos_of(self, pitch):
+        """음이름(step, octave, alter) -> dpos. 앞 마디에서 붙임줄로 이어진 음처럼
+        dpos 가 따로 적혀 있지 않은 음을 시퀀스 원본으로 쓸 때 찾는다."""
+        for dpos in range(20, 60):
+            if self.pitch_of(dpos) == tuple(pitch):
+                return dpos
+        return self.dpos_near(midi_of(*pitch))
+
+    def choose_interval(self):
+        r = self.rng
+        lv = self.level
+        if lv == '기초':
+            table = [(1, 0.42), (2, 0.30), (3, 0.18), (4, 0.10)]
+        elif lv == '중급':
+            table = [(1, 0.34), (2, 0.26), (3, 0.20), (4, 0.12), (5, 0.08)]
+        else:
+            table = [(1, 0.24), (2, 0.20), (3, 0.20), (4, 0.16), (5, 0.10), (6, 0.06), (7, 0.04)]
+        if self.max_interval:
+            table = [(sp, w) for sp, w in table if sp <= self.max_interval] or [(1, 1.0)]
+        x = r.random()
+        acc = 0
+        for span, w in table:
+            acc += w
+            if x <= acc:
+                return span
+        return table[-1][0]
+
+    def next_pitch(self, force_dir=None, chord_end=False, fast=False):
+        r = self.rng
+        span = self.choose_interval()
+        # 방향
+        if force_dir is not None:
+            d = force_dir
+        else:
+            if self.level == '고급':
+                p_rev = 0.46
+                if self.same_dir >= 2:
+                    p_rev = 0.8
+                d = -self.last_dir if (self.last_dir and r.random() < p_rev) else (self.last_dir or r.choice([-1, 1]))
+                if not self.last_dir:
+                    d = r.choice([-1, 1])
+            elif self.level == '중급':
+                p_rev = 0.38
+                if self.same_dir >= 3:
+                    p_rev = 0.85
+                d = -self.last_dir if (self.last_dir and r.random() < p_rev) else (self.last_dir or r.choice([-1, 1]))
+                if not self.last_dir:
+                    d = r.choice([-1, 1])
+            else:
+                p_rev = 0.34
+                if self.same_dir >= 3:
+                    p_rev = 0.9
+                d = -self.last_dir if (self.last_dir and r.random() < p_rev) else (self.last_dir or 1)
+                if not self.last_dir:
+                    d = 1
+        # 큰 도약 뒤 반대방향 순차 (기초/중급)
+        if self.level != '고급' and abs(self.last_interval) >= 4 and self.last_dir:
+            if r.random() < 0.75:
+                d, span = -self.last_dir, r.choice([1, 2])
+        # 음역 중앙으로 회귀 (A4 부근)
+        if self.dpos >= 37:
+            d = -1 if r.random() < 0.55 else d
+        elif self.dpos <= 30:
+            d = 1 if r.random() < 0.55 else d
+        elif r.random() < 0.15:
+            d = 1 if self.dpos < 33 else -1
+        cand = self.dpos + d * span
+        # 음역 밖이면 반사
+        tries = 0
+        while not self.in_range(cand) and tries < 6:
+            d = -d
+            cand = self.dpos + d * span
+            tries += 1
+        if not self.in_range(cand):
+            cand = self.dpos + (1 if self.dpos < 33 else -1)
+        if chord_end:
+            cand = self.snap_chord(cand)
+        # 같은 음 반복 최소화
+        if cand == self.dpos and r.random() < 0.9:
+            cand = cand + (1 if d > 0 else -1)
+            if not self.in_range(cand):
+                cand = self.dpos - (1 if d > 0 else -1)
+        if cand != self.dpos:
+            nd = 1 if cand > self.dpos else -1
+            if nd == self.last_dir:
+                self.same_dir += 1
+            else:
+                self.same_dir = 1
+            self.last_dir = nd
+            self.last_interval = abs(cand - self.dpos)
+        self.dpos = cand
+        return cand
+
+    def snap_chord(self, dpos):
+        pcs = self.chord_pcs if self.rng.random() < 0.7 else self.dom_pcs
+        for delta in (0, 1, -1, 2, -2):
+            c = dpos + delta
+            if self.in_range(c):
+                p = self.pitch_of(c)
+                if midi_of(*p) % 12 in pcs:
+                    return c
+        return dpos
+
+    def phrase_start(self, near=False):
+        r = self.rng
+        if near:
+            # 기초: 프레이즈를 시작할 때도 지금 자리에서 몇 음 안쪽으로만 움직인다
+            # (한 옥타브가 넘는 도약이 프레이즈 경계에 생기지 않게)
+            span = r.choice([-3, -2, -1, 1, 2, 3])
+            cand = self.dpos + span
+            step = -1 if span > 0 else 1
+            while not self.in_range(cand) and cand != self.dpos:
+                cand += step
+            if self.in_range(cand):
+                self.dpos = cand
+            self.last_dir = 0
+            self.same_dir = 0
+            self.last_interval = 0
+            return
+        target = r.choice([31, 32, 33, 34, 35, 36])
+        if self.in_range(target):
+            self.dpos = target
+        self.last_dir = 0
+        self.same_dir = 0
+        self.last_interval = 0
+
+    def tonic_near(self):
+        # 토닉 음 중 현재 위치에서 가장 가까운 것
+        best = None
+        for c in range(LOW_MIDI, HIGH_MIDI + 1):
+            # dpos 로 변환
+            pass
+        for dpos in range(26, 43):
+            if not self.in_range(dpos):
+                continue
+            p = self.pitch_of(dpos)
+            if midi_of(*p) % 12 == self.tpc:
+                if best is None or abs(dpos - self.dpos) < abs(best - self.dpos):
+                    best = dpos
+        return best if best is not None else self.dpos
+
+
+# ----------------------------------------------------------------------------
+# 슬러 시작 자리 (빔·박 중간 시작 금지)
+# ----------------------------------------------------------------------------
+def beam_attaches_back(items, i):
+    """i번 음이 앞 박의 점8분+16분 짝에 붙어 빔의 끝이 되는지.
+
+    apply_beams 는 점8분+16분 짝을 박 경계를 넘어도 한 빔으로 묶으므로,
+    박 첫 음이라도 이 경우에는 빔의 두 번째 음이 된다.
+    """
+    it = items[i]
+    if it.get('grace') or it['rest'] or it['ntype'] != '16th':
+        return False
+    j = i - 1
+    while j >= 0 and items[j].get('grace'):
+        j -= 1
+    if j < 0:
+        return False
+    p = items[j]
+    return (not p['rest']) and p['ntype'] == 'eighth' and bool(p.get('dot'))
+
+
+def enforce_slur_starts(items, meter, groups=None):
+    """빔·박 중간에서 시작하는 슬러를 지운다 (apply_beams 뒤에 호출).
+
+    add_slurs 가 이미 박 첫 음에서만 시작하게 만들지만, 빔 모양은 apply_beams 가
+    정하므로 결과를 다시 확인해 위반 0건을 보장한다.
+    """
+    starts, t = [], 0
+    for it in items:
+        if it.get('grace'):
+            starts.append(None)
+            continue
+        starts.append(t)
+        t += it['dur']
+    beats = set(beat_bounds(meter, groups)[:-1])
+    for i, it in enumerate(items):
+        if it.get('grace') or it['rest']:
+            continue
+        if 'start' not in (it.get('slur') or []):
+            continue
+        b1 = None
+        for num, val in (it.get('beams') or []):
+            if num == 1:
+                b1 = val
+        if starts[i] in beats and b1 not in ('continue', 'end', 'forward hook', 'backward hook'):
+            continue
+        # 슬러 시작/끝 짝을 함께 지운다
+        it['slur'] = [x for x in it['slur'] if x != 'start'] or None
+        for j in range(i + 1, len(items)):
+            sj = items[j].get('slur')
+            if sj and 'stop' in sj:
+                items[j]['slur'] = [x for x in sj if x != 'stop'] or None
+                break
+
+
+# ----------------------------------------------------------------------------
+# 장식음 모양
+# ----------------------------------------------------------------------------
+# 본음 자리 기준 계이름 오프셋과 뽑힐 가중치(합 100).
+# 3음짜리 일방향 상·하행만 되풀이되면 눈으로 읽지 않고 손이 따라가므로,
+# 꺾임·산/골짜기·도약을 섞는다.
+#   순차상행/하행  2음 52% · 3음 24%
+#   꺾임           2음 28% · 3음 20%
+#   산·골짜기      3음 24%
+#   도약(3도·4도)  2음 20% · 3음 32%
+GRACE_PATTERNS = {
+    # 오프셋은 본음 자리 기준 계이름 칸 수다. 마지막 음은 본음과 같은 자리가 되지 않도록
+    # 반드시 본음의 이웃(또는 도약음)으로 착지한다 — 마지막 장식음이 본음과 같은 음이면
+    # 같은 음을 두 번 치는 꼴이 되어 꾸밈으로 들리지 않는다 (2026-11-29 지시).
+    2: (((-2, -1), 26),      # 순차 상행 (3도 아래에서 아래 이웃으로)
+        ((2, 1), 26),        # 순차 하행 (3도 위에서 위 이웃으로)
+        ((-1, 1), 14),       # 아래 이웃에서 위 이웃으로 꺾여 착지
+        ((1, -1), 14),       # 위 이웃에서 아래 이웃으로 꺾여 착지
+        ((-3, -1), 10),      # 4도 아래에서 3도 도약 상행 뒤 아래 이웃
+        ((3, 1), 10)),       # 4도 위에서 3도 도약 하행 뒤 위 이웃
+    3: (((-3, -2, -1), 12),  # 순차 상행 (4도 아래에서 세 음)
+        ((3, 2, 1), 12),     # 순차 하행
+        ((1, 2, 1), 10),     # 꺾임 위 (위 이웃–한 음 위–위 이웃)
+        ((-1, -2, -1), 10),  # 꺾임 아래
+        ((-1, 1, -1), 12),   # 산형 (아래 이웃–위 이웃–아래 이웃)
+        ((1, -1, 1), 12),    # 골짜기형 (위 이웃–아래 이웃–위 이웃)
+        ((-2, 1, -1), 8),    # 3도 아래에서 4도 도약 상행 뒤 아래 이웃
+        ((2, -1, 1), 8),     # 3도 위에서 4도 도약 하행 뒤 위 이웃
+        ((-1, 2, 1), 8),     # 아래 이웃에서 4도 도약 상행 뒤 위 이웃
+        ((1, -2, -1), 8)),   # 위 이웃에서 4도 도약 하행 뒤 아래 이웃
+}
+
+
+def pick_grace_offsets(rr, size, fits, flip_first=False):
+    """장식음 모양 하나를 뽑는다. fits(offsets) 가 False 면 모양을 위아래로 뒤집어 보고,
+    8번 모두 안 되면 순차 상행 → 순차 하행 순으로 되는 쪽을 쓴다 (음역 A3~C6 유지).
+    어떤 경우에도 마지막 음 오프셋은 0(본음)이 되지 않는다."""
+    pats = GRACE_PATTERNS[size]
+    total = sum(w for _o, w in pats)
+    for _try in range(8):
+        x = rr.random() * total
+        acc = 0
+        offs = pats[-1][0]
+        for o, w in pats:
+            acc += w
+            if x <= acc:
+                offs = o
+                break
+        flip = tuple(-o for o in offs)
+        if flip_first:
+            if fits(flip):
+                return flip
+            if fits(offs):
+                return offs
+        else:
+            if fits(offs):
+                return offs
+            if fits(flip):
+                return flip
+    for offs in (((-2, -1), (2, 1)) if size == 2 else ((-3, -2, -1), (3, 2, 1))):
+        if fits(offs):
+            return offs
+    # 음역 끝에 걸려 모양이 안 들어가면 이웃음 하나만 쓴다 (마지막 음이 본음과 같아지지 않게).
+    for offs in ((-1,), (1,)):
+        if fits(offs):
+            return offs
+    return (-1,)
+
+
+# ----------------------------------------------------------------------------
+# 한 곡 조성
+# ----------------------------------------------------------------------------
+class PieceBuilder:
+    def __init__(self, cfg):
+        self.cfg = cfg
+        self.rng = random.Random(cfg['seed'])
+        self.base_fifths = KEY_FIFTHS[cfg['key']]
+        self.fifths = self.base_fifths      # 마디마다 조바꿈에 따라 바뀐다
+        lo, hi = cfg.get('midi_range', (LOW_MIDI, HIGH_MIDI))
+        self.mel = Melody(self.fifths, cfg['level'], self.rng, lo=lo, hi=hi,
+                          max_interval=cfg.get('max_interval'))
+        self.measures = []
+        self.features = set()
+        self.prev_pattern = None
+        self.pending_tie = None
+        self.tie_src = None
+        self.last_dyn = None
+        self.wedge_open = False
+        self.wedge_end = 0
+        self._mtargets = list(cfg.get('mordent_measures') or ()) if cfg['level'] == '기초' else []
+        self._mi = 0
+
+    def set_key(self, key):
+        self.fifths = KEY_FIFTHS[key]
+        self.mel.set_key(self.fifths)
+
+    # --- 리듬 선택 -------------------------------------------------------
+    def pick_pattern(self, meter, pref_tags, cadence=False, groups=None):
+        if cadence:
+            cad = self.cfg.get('cadence') or {}
+            return cad.get(meter) or cadence_for(meter, groups)
+        # 기초 곡은 그 곡에서 배운 리듬만 쓴다 (cfg['pools']).
+        # 다만 연음 자리(tuplet_at)는 풀보다 먼저 본다 — 자진모리 곡에서도
+        # 5연음이 그 박에 실제로 나오게 (2026-11-30).
+        own = (self.cfg.get('pools') or {}).get(meter)
+        _tup_here = (TUPLET_TAGS & set(pref_tags)) and meter in TUPLET_POOLS and not groups
+        if own and not _tup_here:
+            cands = [p[0] != self.prev_pattern for p in own]
+            pick = [p for p, ok in zip(own, cands) if ok] or own
+            txt = self.rng.choice(pick)
+            self.prev_pattern = txt
+            return txt
+        # 긴 연음·32분 패시지: 지정한 마디에서만 전용 풀을 쓴다.
+        # (기본 POOLS 를 건드리지 않아 기존 곡의 리듬이 그대로 남는다.)
+        if TUPLET_TAGS & set(pref_tags) and meter in TUPLET_POOLS and not groups:
+            pool = TUPLET_POOLS[meter]
+            cands = [p for p in pool if p[1] in pref_tags]
+            # 곡마다 강조할 연음(5·6·7·9연음, 2박 연음)을 정해 두면 그 무리만 고른다
+            tag = self.cfg.get('tuplet_tag')
+            if tag and any(p[1] == tag for p in cands):
+                cands = [p for p in cands if p[1] == tag]
+            if not cands:
+                cands = pool
+            cands2 = [p for p in cands if p[0] != self.prev_pattern] or cands
+            txt = self.rng.choice(cands2)[0]
+            self.prev_pattern = txt
+            return txt
+        # 변형 박 묶음 마디는 그 묶음(그룹)마다 리듬 덩어리가 끊기는 패턴만 쓴다.
+        if groups:
+            pool = group_pool(meter, tuple(groups))
+            cands = [p for p in pool if p[1] in pref_tags]
+            if not cands:
+                cands = pool
+            cands2 = [p for p in cands if p[0] != self.prev_pattern] or cands
+            txt = self.rng.choice(cands2)[0]
+            self.prev_pattern = txt
+            return txt
+        pool = POOLS[meter]
+        cands = [p for p in pool if p[1] in pref_tags]
+        if not cands:
+            cands = pool
+        # 직전 패턴 반복 회피
+        cands2 = [p for p in cands if p[0] != self.prev_pattern] or cands
+        txt = self.rng.choice(cands2)[0]
+        self.prev_pattern = txt
+        return txt
+
+    def tags_for(self, level, idx_in_section):
+        i = idx_in_section
+        if level == '기초':
+            if i in (2, 6):
+                return ["rest_mid"]
+            if i in (1, 3, 5):
+                return ["", "dot16"]
+            return ["", "long"]
+        if level == '중급':
+            if i in (self.cfg.get('tuplet_at') or ()):
+                # 곡별 지정(cfg['tup_tags'])이 있으면 그 연음만 쓴다 — 5연음 곡에서
+                # 한 박 5연음과 2박 5연음을 섞으려고 2026-11-30 에 열었다.
+                # 지정이 없는 기존 곡은 예전과 똑같이 tup5·tup6 에서 고른다.
+                return list(self.cfg['tup_tags']) if self.cfg.get('tup_tags') else ["tup5", "tup6"]
+            if i in (self.cfg.get('run32_at') or ()):
+                return ["run32"]
+            if i in (1, 5):
+                return ["rest_mid"]
+            if i in (2, 6):
+                return ["dot16"]
+            if i == 3:
+                return ["trip", "run"]
+            return ["", "run"]
+        # 고급
+        # 곡별로 지정한 자리(cfg['trip_at'], 8마디 주기 안의 위치)에는 3연음을 넣는다.
+        # 지정이 없는 곡은 예전과 똑같이 움직인다 (기존 곡의 선율을 바꾸지 않는다).
+        if i in (self.cfg.get('tuplet_at') or ()):
+            return ["tup5", "tup6", "tup7", "tup9", "long5", "long7"]
+        if i in (self.cfg.get('run32_at') or ()):
+            return ["run32"]
+        if i in (self.cfg.get('trip_at') or ()):
+            return ["trip", "run"]
+        if i in (0, 2, 4, 6):
+            return ["rest_mid", "rest_mid", "rest_start"]
+        if i in (1, 5):
+            return ["dot16"]
+        if i == 3:
+            return ["run", "rest_mid"]
+        return ["", "dot16"]
+
+    # --- 한 마디 ---------------------------------------------------------
+    def _fit_register(self, dpos):
+        """시퀀스 음이 연습 음역을 벗어나면 옥타브 단위로만 안쪽에 맞춘다.
+
+        한 음씩 반음/한 걸음씩 옮기면 앞 마디와의 윤곽(시퀀스)이 부서진다.
+        """
+        m = self.mel
+        if m.in_range(dpos):
+            return dpos
+        for cand in (dpos - 7, dpos + 7):
+            if m.in_range(cand):
+                return cand
+        center = m.dpos_near((m.lo + m.hi) / 2.0)
+        step = -1 if dpos > center else 1
+        cand = dpos
+        for _ in range(14):
+            cand += step
+            if m.in_range(cand):
+                return cand
+        return center
+
+    def make_measure(self, meter, pattern_txt, mnum, is_phrase_end, is_final,
+                     tie_ok_next=True, groups=None, seq=None):
+        items, total = expand(pattern_txt)
+        assert total == METER_TOTAL[meter], (meter, pattern_txt, total)
+        lv = self.cfg['level']
+        r = self.rng
+
+        # --- 피치 배정 ---
+        note_items = [it for it in items if not it['rest']]
+        # 마디 첫 음이 이전 마디에서 타이로 이어지면 처리
+        if self.pending_tie:
+            first = items[0] if items else None
+            if first is not None and not first['rest'] and not first.get('grace'):
+                first['tie'] = ['stop']
+                first['pitch'] = self.pending_tie
+            elif self.tie_src is not None:
+                # 쉼표로 시작하면 타이를 취소
+                self.tie_src.pop('tie', None)
+            self.pending_tie = None
+            self.tie_src = None
+        # --- 시퀀스(모방) 마디: 앞 마디의 음정 윤곽을 그대로 옮긴다 ---
+        seq_targets = None
+        if seq and len(seq.get('src') or ()) >= len(note_items) and note_items:
+            seq_targets = [d + seq['shift'] for d in seq['src'][:len(note_items)]]
+        for idx_it, it in enumerate(items):
+            if it['rest']:
+                it['pitch'] = None
+                continue
+            if 'pitch' in it:
+                # 앞 마디에서 붙임줄로 이어진 음: 음높이는 정해져 있지만
+                # 시퀀스 원본의 자리 하나는 소비해 뒤 음들과 어긋나지 않게 한다.
+                if seq_targets:
+                    seq_targets.pop(0)
+                continue
+            chord_end = (is_final and it is note_items[-1]) or \
+                        (is_phrase_end and it is note_items[-1])
+            if seq_targets is not None:
+                dpos = self._fit_register(seq_targets.pop(0))
+            else:
+                dpos = self.mel.next_pitch(chord_end=chord_end)
+            it['dpos'] = dpos
+            it['pitch'] = self.mel.pitch_of(dpos)
+            it['alter'] = it['pitch'][2]
+        if seq_targets is not None and note_items:
+            # 다음 마디가 이어서 자연스럽게 흐르도록 선율 엔진의 자리를 옮겨 둔다
+            last = note_items[-1]
+            self.mel.dpos = last['dpos']
+            prev = [n for n in note_items[:-1] if 'dpos' in n]
+            if prev and last['dpos'] != prev[-1]['dpos']:
+                self.mel.last_dir = 1 if last['dpos'] > prev[-1]['dpos'] else -1
+                self.mel.last_interval = abs(last['dpos'] - prev[-1]['dpos'])
+
+        # 마지막 음은 토닉으로 (최종 마디)
+        if is_final and note_items:
+            last = note_items[-1]
+            self.mel.dpos = self.mel.tonic_near()
+            last['dpos'] = self.mel.dpos
+            last['pitch'] = self.mel.pitch_of(self.mel.dpos)
+
+        # --- 장식음 ---
+        # 임시표 계산보다 먼저 넣어, 같은 마디 앞 음의 임시표 영향을 장식음에도 반영한다.
+        self.add_graces(items, lv, meter, groups, mnum=mnum)
+
+        # --- 임시표 ---
+        p_chrom = 0.0 if self.cfg.get('no_acc') else {'기초': 0.03, '중급': 0.09, '고급': 0.14}[lv]
+        # 조성의 으뜸음 letter
+        t_pc = tonic_pc(self.fifths)
+        _ka = key_alters(self.fifths)
+        tonic_letter = [L for L in 'CDEFGAB' if (LETTER_SEMI[L] + _ka[L]) % 12 == t_pc][0]
+        ti = IDX_LETTER.index(tonic_letter)
+        deg_letters = {3: IDX_LETTER[(ti + 2) % 7], 4: IDX_LETTER[(ti + 3) % 7],
+                       7: IDX_LETTER[(ti + 6) % 7], 5: IDX_LETTER[(ti + 4) % 7]}
+        chrom_choices = {deg_letters[3]: -1, deg_letters[4]: +1,
+                         deg_letters[7]: -1, deg_letters[5]: +1}
+        accidentals = {}
+        keyacc = key_alters(self.fifths)
+        for it in items:
+            if it['rest']:
+                continue
+            letter, octv, base_alter = it['pitch']
+            alt = base_alter
+            # 장식음은 조표 그대로의 음을 쓰고, 앞 음의 임시표만 이어받는다
+            if (not it.get('grace')) and letter in chrom_choices and r.random() < p_chrom \
+                    and 'stop' not in (it.get('tie') or []):
+                cand_alt = base_alter + chrom_choices[letter]
+                # 겹내림표·겹올림표는 쓰지 않는다 (조표에 이미 내림표가 있는 음은 그대로 둔다)
+                if cand_alt in (-1, 0, 1) and LOW_MIDI <= midi_of(letter, octv, cand_alt) <= HIGH_MIDI:
+                    alt = cand_alt
+                    self.features.add('임시표')
+            it['pitch'] = (letter, octv, alt)
+            cur = accidentals.get((letter, octv), keyacc[letter])
+            if alt != cur:
+                it['acc'] = {-2: 'flat', -1: 'flat', 0: 'natural', 1: 'sharp'}[alt]
+                accidentals[(letter, octv)] = alt
+
+        # --- 아티큘레이션 / 꾸밈음 ---
+        # 장식음이 앞에 붙은 음에는 모르덴트·트릴을 겹치지 않는다 (무늬가 엉킨다)
+        grace_targets = set()
+        for i, it in enumerate(items):
+            if i > 0 and items[i - 1].get('grace') and not it.get('grace'):
+                grace_targets.add(id(it))
+        for it in note_items:
+            if it.get('grace'):
+                continue
+            if id(it) in grace_targets:
+                continue
+            if self.cfg.get('plain'):        # 기초: 꾸밈표 없이 소리만
+                continue
+            if lv == '기초':
+                if it['ntype'] == 'eighth' and r.random() < 0.12:
+                    it['stacc'] = True
+            else:
+                if it['ntype'] == 'eighth' and r.random() < 0.16:
+                    it['stacc'] = True
+                elif it['dur'] >= 12 and r.random() < 0.07:
+                    it['accent'] = True
+                elif it['dur'] >= 12 and r.random() < 0.06:
+                    it['tenuto'] = True
+            # 트릴 → 모르덴트 순서로 정한다. 한 음에 트릴과 모르덴트를 겹쳐 붙이지 않는다
+            # (두 꾸밈표가 같은 자리에 포개져 읽을 수 없게 된다).
+            if lv == '고급' and it['dur'] >= 18 and r.random() < 0.30:
+                it['trill'] = True
+                self.features.add('트릴')
+            if it['dur'] >= 12 and not it.get('acc_note') and not it.get('trill'):
+                if lv in ('중급',) and r.random() < 0.16:
+                    self.set_mordent(items, it)
+                elif lv == '고급' and r.random() < 0.16:
+                    self.set_mordent(items, it)
+
+        # 기초 후반의 모르덴트: 곡마다 정한 마디(cfg['mordent_measures']) 근처에서 그 마디의
+        # 가장 긴 음에 붙인다 (plain=True 인 곡에서도 모르덴트만은 붙일 수 있게 따로 둔다).
+        # 정한 마디에 긴 음이 없으면 3마디 안에서 찾고, 그래도 없으면 쉬어 간다.
+        while self._mi < len(self._mtargets):
+            t = self._mtargets[self._mi]
+            if mnum < t:
+                break
+            picks = [n for n in note_items
+                     if n['dur'] >= 18 and not (n.get('mordent') or n.get('mordent_low'))
+                     and id(n) not in grace_targets]
+            if not picks:
+                picks = [n for n in note_items
+                         if n['dur'] >= 12 and not (n.get('mordent') or n.get('mordent_low'))
+                         and id(n) not in grace_targets]
+            if picks and mnum <= t + 3:
+                target = max(picks, key=lambda n: n['dur'])
+                # 기초 후반은 윗·아랫모르덴트를 번갈아 넣는다 (모양을 함께 익히도록)
+                if self._mi % 2 == 1:
+                    target['mordent_low'] = True
+                else:
+                    target['mordent'] = True
+                self.features.add('모르덴트')
+                self._mi += 1
+                break
+            if mnum > t + 3:
+                self._mi += 1
+                continue
+            break
+
+        # --- 슬러 ---
+        self.add_slurs(items, lv, meter, groups)
+
+        # --- 마디 사이 타이 ---
+        if not self.cfg.get('no_tie') and note_items and not is_final and tie_ok_next:
+            last = items[-1]
+            if (not last['rest']) and (not last.get('grace')) and last['dur'] >= 6 and r.random() < 0.13:
+                # 다음 마디 첫 음에 이어 붙임
+                last['tie'] = ['start']
+                self.pending_tie = last['pitch']
+                self.tie_src = last
+
+        # --- 활 방향: 프레이즈 첫 음은 당김활(내활) ---
+        # (꾸밈표·악센트가 이미 붙은 음은 표시가 겹치므로 건너뛴다)
+        if self.cfg.get('bowing') and mnum % 4 == 1:
+            for it in items:
+                if it['rest'] or it.get('grace'):
+                    continue
+                if any(it.get(k) for k in ('mordent', 'mordent_low', 'trill', 'accent', 'tenuto', 'stacc')):
+                    break
+                it['bow'] = 'down'
+                break
+
+        # --- 빔 ---
+        apply_beams(items, meter, groups)
+        enforce_slur_starts(items, meter, groups)
+        return items
+
+    def add_graces(self, items, lv, meter, groups=None, mnum=0):
+        if self.cfg.get('no_grace'):
+            return
+        r = self.rng
+        # sizes 목록 길이는 예전 그대로 둔다 — random.choice 가 목록 길이에 따라 소비하는
+        # 난수 개수가 달라져, 길이를 바꾸면 뒤따르는 선율까지 통째로 바뀐다.
+        if lv == '기초':
+            p_slot, sizes = self.cfg.get('grace_p', 0.28), [1]
+        elif lv == '중급':
+            p_slot, sizes = 0.40, [1, 2]
+        else:
+            p_slot, sizes = 0.55, [2, 3]
+        # 박 경계는 박자표에서 직접 구한다 (6/8 은 점4분음표 = 18 단위).
+        # 변형 묶음 마디는 그 묶음 경계를 쓴다.
+        beats = set(beat_bounds(meter, groups)[:-1])
+        # 각 음의 시작 시간, 바로 앞의 (장식음이 아닌) 음이 쉼표인지
+        starts = []
+        prev_rest = []
+        t = 0
+        prev_is_rest = False
+        for it in items:
+            starts.append(t)
+            prev_rest.append(prev_is_rest)
+            if not it.get('grace'):
+                t += it['dur']
+                prev_is_rest = it['rest']
+        cands = []
+        first_note_idx = None
+        for i, it in enumerate(items):
+            if it['rest'] or it.get('grace'):
+                continue
+            if first_note_idx is None:
+                first_note_idx = i
+                continue
+            if i == first_note_idx:
+                continue
+            # 장식음은 4분음표 이상 긴 음에만 붙인다. 8분음표에 붙이면
+            # 장식음 무리와 뒤따르는 빔이 서로 붙어 보인다.
+            if it['dur'] >= 12 and starts[i] in beats:
+                # 쉼표 바로 뒤 음에 붙이면 장식음이 쉼표와 겹쳐 보인다 → 건너뛴다
+                if prev_rest[i]:
+                    continue
+                cands.append(i)
+        if not cands:
+            return
+        if r.random() > p_slot:
+            return
+        pos = r.choice(cands)
+        target = items[pos]
+        r.choice(sizes)          # 난수 소비만 예전과 같게 맞춘다 (값은 아래 rr 로 정한다)
+        direction = 1 if lv == '기초' else r.choice([1, -1])
+        base = target['dpos']
+        # 모양·음수 뽑기는 곡·마디·자리로 고정한 별도 난수를 써, 다시 조판해도 같은 자리에
+        # 같은 모양이 나오게 한다. direction 은 '앞 음에서 내려온 자리'일 때
+        # 뒤집힌 모양을 먼저 볼지 정하는 데만 쓴다.
+        rr = random.Random((self.cfg.get('seed', 0) * 100003 + mnum * 997
+                            + pos * 31 + len(items)) & 0xFFFFFFFF)
+        if lv == '기초':
+            size = 1
+        elif lv == '중급':
+            # 2음 60% : 3음 40% (1음 사선 꾸밈음은 기존처럼 소량)
+            x = rr.random()
+            size = 1 if x < 0.15 else (2 if x < 0.15 + 0.85 * 0.6 else 3)
+        else:
+            # 고급도 2음 60% : 3음 40% (2026-11-29 지시)
+            size = 2 if rr.random() < 0.6 else 3
+        if size == 1:
+            # 1음 장식음(사선 깃발): 이웃음 한 개. 음역을 벗어나면 반대쪽, 그것도 안 되면 같은 음.
+            gd = base + direction
+            if not self.mel.in_range(gd):
+                gd = base - direction
+            if not self.mel.in_range(gd):
+                gd = base
+            gs = [gd]
+        else:
+            offs = pick_grace_offsets(
+                rr, size, lambda o: all(self.mel.in_range(base + x) for x in o),
+                flip_first=(direction < 0))
+            gs = [base + o for o in offs]
+        size = len(gs)
+        for j, gd in enumerate(gs):
+            gi = dict(dur=0, ntype=('eighth' if size == 1 else '16th'),
+                      rest=False, grace=True, dpos=gd,
+                      pitch=self.mel.pitch_of(gd),
+                      grace_slash=(size == 1))
+            items.insert(pos + j, gi)
+        # 2~3음 무리는 16분음표로 잇는다 (1음은 사선 깃발 그대로).
+        # 장식음은 graceFactor(0.56) 만큼 작게 그려지므로 빔으로 묶어도
+        # 음두끼리 닿지 않는다. GRACE_BEAM=False 로 두면 빔 없이 비교할 수 있다.
+        if GRACE_BEAM and size >= 2:
+            for j in range(size):
+                val = 'begin' if j == 0 else ('end' if j == size - 1 else 'continue')
+                items[pos + j]['beams'] = [(1, val), (2, val)]
+        self.features.add('장식음')
+
+    # --- 모르덴트 ---------------------------------------------------------
+    def set_mordent(self, items, it):
+        """앞 음에서 내려온 자리는 아랫모르덴트, 올라온 자리는 윗모르덴트.
+        앞 음이 없으면 윗모르덴트"""
+        # 자기 위치는 값이 아니라 객체 정체성으로 찾는다. list.index() 는 값(==) 비교라
+        # 마디 앞쪽에 같은 값의 음이 있으면 그 음을 자기 자리로 잡아 엉뚱한 앞음을 본다.
+        pos = next((i for i, v in enumerate(items) if v is it), None)
+        if pos is None:
+            pos = len(items)
+        prev = None
+        for j in range(pos - 1, -1, -1):
+            if items[j]['rest'] or items[j].get('grace'):
+                continue
+            prev = items[j]
+            break
+        if prev is not None and pitch_step(prev['pitch']) > pitch_step(it['pitch']):
+            it['mordent_low'] = True
+        else:
+            it['mordent'] = True
+        self.features.add('모르덴트')
+
+    def add_slurs(self, items, lv, meter, groups=None):
+        if self.cfg.get('no_slur'):
+            return
+        r = self.rng
+        # 장식음이 앞에 붙은 음은 슬러 구간에서 뺀다 (장식음 슬러와 겹쳐 엉킨다)
+        plain = [i for i, it in enumerate(items)
+                 if not it['rest'] and not it.get('grace')
+                 and not (i > 0 and items[i - 1].get('grace'))]
+        if len(plain) < 3:
+            return
+        p = {'기초': 0.55, '중급': 0.65, '고급': 0.5}[lv]
+        if r.random() > p:
+            return
+        # 슬러는 박의 첫 음에서만 시작한다.
+        # 8분음표 빔(묶음)의 두 번째 음이나 약박 중간에서 시작하는 슬러는
+        # 프레이즈의 시작을 잘못 읽게 만든다 (2026-11-27 지시).
+        # 난수 소비는 예전과 똑같이 유지하고(같은 곡의 선율이 바뀌지 않도록),
+        # 뽑힌 위치 이하에서 가장 가까운 박 첫 음으로 시작점을 옮긴다.
+        starts, t = [], 0
+        for it in items:
+            if it.get('grace'):
+                starts.append(None)
+                continue
+            starts.append(t)
+            t += it['dur']
+        beats = set(beat_bounds(meter, groups)[:-1])
+        cands = [i for i in plain if starts[i] in beats and not beam_attaches_back(items, i)]
+        pick = plain[r.randrange(1, len(plain) - 1)]
+        choices = self.cfg.get('slur_len') or ([2, 2, 3, 3, 4] if lv != '기초' else [2, 2, 3])
+        length = r.choice(choices)
+        if not cands:
+            return
+        before = [i for i in cands if i <= pick]
+        start_idx = before[-1] if before else cands[0]
+        # 장식음 무리를 가로지르는 슬러는 만들지 않고, 쉼표를 가로지르는 슬러도 만들지 않는다.
+        # (쉼표를 건너뛰고 앞뒤 음을 이으면 쉼표 위를 이음줄이 지나가 초견에 잘못 읽힌다.
+        #  쉼표를 만나면 거기서 끊고, 그 앞의 인접한 음들끼리만 잇는다.)
+        group = []
+        for i in range(start_idx, len(items)):
+            if items[i].get('grace'):
+                break
+            if items[i]['rest']:
+                break
+            group.append(i)
+            if len(group) >= length:
+                break
+        if len(group) < 2:
+            return
+        items[group[0]]['slur'] = ['start']
+        items[group[-1]]['slur'] = ['stop']
+        # 장식음이 붙은 음이면 장식음에도 슬러 (number 2 는 쓰지 않고 생략)
+        for i in group:
+            if items[i].get('grace'):
+                items[i]['slur'] = None
+
+
+def apply_beams(items, meter, beat_groups=None):
+    # 시간 계산 (장식음 제외)
+    # (아래에서 빔 묶음 목록을 groups 라는 이름으로 모으므로, 박 묶음은 beat_groups 로 받는다)
+    t = 0
+    starts = []
+    for it in items:
+        if it.get('grace'):
+            starts.append(None)
+            continue
+        starts.append(t)
+        t += it['dur']
+    bounds = beat_bounds(meter, beat_groups)
+    total = t
+
+    def bindex(t0):
+        for i in range(len(bounds) - 1):
+            if bounds[i] <= t0 < bounds[i + 1]:
+                return i
+        return len(bounds) - 2
+
+    beamable = []
+    for i, it in enumerate(items):
+        if it.get('grace') or it['rest']:
+            continue
+        if it['ntype'] in ('eighth', '16th', '32nd'):
+            beamable.append(i)
+
+    def rest_between(a, b):
+        for k in range(a + 1, b):
+            it = items[k]
+            if it['rest']:
+                return True
+        return False
+
+    def dot_pair(a, b):
+        """점8분음표 + 16분음표(또는 그 반대) 짝인가."""
+        x, y = items[a], items[b]
+        if x['ntype'] == 'eighth' and x.get('dot') and y['ntype'] == '16th':
+            return True
+        if x['ntype'] == '16th' and y['ntype'] == 'eighth' and y.get('dot'):
+            return True
+        return False
+
+    groups = []
+    cur = []
+    for i in beamable:
+        if not cur:
+            cur = [i]
+            continue
+        prev = cur[-1]
+        # 한 연음 무리 안에서는 박 경계를 넘어도 빔을 끊지 않는다
+        # (2박을 걸친 9연음·8분 5연음). 무리끼리는 반드시 새 빔으로 끊는다.
+        same_tup = (items[prev].get('tup') and items[prev].get('tup') == items[i].get('tup')
+                    and items[i].get('tuplet') in ('mid', 'stop'))
+        boundary = ((bindex(starts[i]) != bindex(starts[prev])) or rest_between(prev, i)) \
+            and not same_tup
+        if items[i].get('tuplet') == 'start':
+            boundary = True
+        if not boundary:
+            cur.append(i)
+            continue
+        # 점8분 + 16분 짝은 박 경계를 넘어도 반드시 한 빔으로 묶는다.
+        # (변형 묶음 마디는 그룹마다 완결된 세포만 쓰므로 그룹 경계를 넘기지 않는다.)
+        if dot_pair(prev, i) and not beat_groups:
+            cur.append(i)
+            groups.append(cur)
+            cur = []
+            continue
+        groups.append(cur)
+        cur = [i]
+    if cur:
+        groups.append(cur)
+
+    for g in groups:
+        if len(g) < 2:
+            continue
+        for pos, i in enumerate(g):
+            val = 'begin' if pos == 0 else ('end' if pos == len(g) - 1 else 'continue')
+            items[i].setdefault('beams', []).append((1, val))
+        # 2겹(16분)·3겹(32분) 빔은 그 깊이 이상의 음을 이어 묶는다
+        for level, kinds in ((2, ('16th', '32nd')), (3, ('32nd',))):
+            sub = [i for i in g if items[i]['ntype'] in kinds]
+            runs = []
+            cur = []
+            for i in sub:
+                if cur and i != cur[-1] + 1:
+                    runs.append(cur)
+                    cur = []
+                cur.append(i)
+            if cur:
+                runs.append(cur)
+            for run in runs:
+                if len(run) == 1:
+                    # 묶음의 첫 음이면 앞으로, 아니면 뒤로 향한 훅
+                    hook = 'forward hook' if run[0] == g[0] else 'backward hook'
+                    items[run[0]]['beams'].append((level, hook))
+                else:
+                    for pos, i in enumerate(run):
+                        val = 'begin' if pos == 0 else ('end' if pos == len(run) - 1 else 'continue')
+                        items[i]['beams'].append((level, val))
+
+
+# ----------------------------------------------------------------------------
+# 곡 구성
+# ----------------------------------------------------------------------------
+def line_spans(total, breaks_at):
+    """줄 나눔 지점 -> [(첫 마디, 끝 마디), ...]"""
+    starts = [1] + sorted(breaks_at)
+    ends = sorted(breaks_at) + [total + 1]
+    return [(s, e - 1) for s, e in zip(starts, ends)]
+
+
+# ----------------------------------------------------------------------------
+# 기둥 방향 · 슬러/이음줄 위치
+# ----------------------------------------------------------------------------
+# 기보법: 슬러와 이음줄은 기둥(꼬리)의 반대쪽, 즉 음표 머리 쪽에 그린다.
+#   기둥이 위(stem up)  -> 슬러는 음표 머리 아래 (placement="below")
+#   기둥이 아래(stem down) -> 슬러는 음표 머리 위  (placement="above")
+MIDDLE_MIDI = midi_of('B', 4, 0)          # 오선 가운데 줄 B4
+DIA = {'C': 0, 'D': 1, 'E': 2, 'F': 3, 'G': 4, 'A': 5, 'B': 6}
+MIDDLE_STEP = 4 * 7 + DIA['B']            # 가운데 줄(B4)의 계이름 자리
+
+
+def pitch_step(p):
+    """오선 위 자리(계이름+옥타브). 임시표는 기둥 방향에 영향을 주지 않는다."""
+    return p[1] * 7 + DIA[p[0]]
+
+
+def pitch_midi(p):
+    return midi_of(p[0], p[1], p[2])
+
+
+def measure_stem_dirs(items):
+    """마디 안 음표마다 기둥 방향 'up'/'down'.
+
+    Verovio 는 한 음표는 가운데 줄(B4)보다 높으면 기둥을 아래로, 낮으면 위로 세우고,
+    빔으로 묶인 무리는 가운데 줄에서 가장 먼 음표의 방향을 따른다.
+    """
+    dirs = {}
+    group = []
+
+    def close():
+        if not group:
+            return
+        far = max(group, key=lambda i: (abs(pitch_step(items[i]['pitch']) - MIDDLE_STEP),
+                                        pitch_step(items[i]['pitch'])))
+        d = 'up' if pitch_step(items[far]['pitch']) < MIDDLE_STEP else 'down'
+        for i in group:
+            dirs[i] = d
+        group.clear()
+
+    for i, it in enumerate(items):
+        if it.get('grace') or it['rest']:
+            close()
+            continue
+        tags = [v for n, v in (it.get('beams') or []) if n == 1]
+        if 'begin' in tags:
+            close()                      # 앞 묶음을 닫고 새 빔 묶음 시작
+            group.append(i)
+        elif 'end' in tags:
+            group.append(i)
+            close()
+        elif 'continue' in tags:
+            group.append(i)
+        else:
+            close()
+            dirs[i] = 'up' if pitch_step(it['pitch']) < MIDDLE_STEP else 'down'
+    close()
+    return dirs
+
+
+def slur_placement(stem_dirs):
+    """슬러 구간 기둥의 다수 방향 반대쪽. 같으면 첫 음 방향을 따른다."""
+    ups = sum(1 for d in stem_dirs if d == 'up')
+    downs = sum(1 for d in stem_dirs if d == 'down')
+    return 'below' if ups >= downs else 'above'
+
+
+def compute_slur_placements(measures, dirs):
+    """마디별 items 에서 슬러(number 1: 곡 슬러, 2: 장식음 슬러)의
+    시작·끝 음 위치(placement)를 정한다."""
+    place = {}
+    for mx in measures:
+        mnum, items = mx['number'], mx['items']
+        # 1) 곡 슬러 — 한 마디 안에서 시작해 끝난다
+        i = 0
+        while i < len(items):
+            sl = items[i].get('slur') or []
+            if 'start' in sl:
+                j = i + 1
+                notes = [i]
+                while j < len(items):
+                    notes.append(j)
+                    if 'stop' in (items[j].get('slur') or []):
+                        break
+                    j += 1
+                ds = [dirs[(mnum, k)] for k in notes if (mnum, k) in dirs]
+                if ds:
+                    p = slur_placement(ds)
+                    place[(mnum, notes[0])] = p
+                    place[(mnum, notes[-1])] = p
+                i = j
+            i += 1
+        # 2) 장식음 슬러 — 장식음 무리 + 뒤따르는 기준음
+        prev_grace = False
+        for i, it in enumerate(items):
+            if it.get('grace'):
+                if not prev_grace:
+                    j = i
+                    while j < len(items) and items[j].get('grace'):
+                        j += 1
+                    d = dirs.get((mnum, j))
+                    if d:
+                        p = 'below' if d == 'up' else 'above'
+                        place[(mnum, i)] = p          # 슬러 시작 (첫 장식음)
+                        place.setdefault((mnum, j), p)  # 슬러 끝 (기준음)
+                prev_grace = True
+                continue
+            prev_grace = False
+    return place
+
+
+def grouping_plan(cfg):
+    """곡마다 마디별 박 묶음 {마디번호: (8분음표 개수, ...)}.
+
+    001~100 은 아무것도 돌려주지 않아 기본 묶음(5/8=3+2 · 7/8=3+2+2 ·
+    12/8=3+3+3+3)만 쓴다. 101~200 은 구간을 4마디 프레이즈로 나누어 프레이즈
+    첫머리에서 묶음이 바뀌게 한다(박 묶음이 마디 중간에서 바뀌면 엇갈려 읽힌다).
+
+      - 중급 후반(101~150): 사이클의 마지막 프레이즈만 변형
+      - 고급(191~240): 첫 프레이즈 다음부터 사이클마다 한 번씩 변형
+      - 변형은 곡·구간마다 차례를 돌려 쓰므로 책 전체에 모든 묶음이 고루 나온다
+
+    변형 고르기와 기준선은 `cfg['no']` 가 아니라 `cfg.get('gnum', cfg['no'])` 로 한다.
+    `gnum` 은 2026-11-29 번호를 다시 매기기 전의 곡 번호다 — 번호만 옮기고
+    음표·빔 묶음은 그대로 두려고, 옮겨 간 곡에만 이 값을 달아 둔다.
+    """
+    # 이미 조판한 곡은 그때 쓴 묶음을 그대로 다시 쓴다 (곡 번호가 바뀌어도 조판이 흔들리지 않게).
+    if cfg.get('groups_plan') is not None:
+        return dict(cfg['groups_plan'])
+    plan = {}
+    num = cfg.get('gnum', cfg['no'])
+    if num < 101:
+        return plan
+    lv = cfg['level']
+    # 연음·32분 패시지 마디는 기본 묶음을 유지한다 (연음이 그룹 경계와 어긋나지 않게)
+    tups = set(cfg.get('tuplet_at') or ()) | set(cfg.get('run32_at') or ())
+    avoid = set()
+    if tups:
+        for si, (count, _meter) in enumerate(cfg['sections']):
+            start = mnum_of_section(cfg, si)
+            for k in range(count):
+                if k % 8 in tups:
+                    avoid.add(start + k)
+    seen = {}                    # 박자별 변형 프레이즈 수 (곡 전체에서 차례로 돌린다)
+    for si, (count, meter) in enumerate(cfg['sections']):
+        variants = VARIANT_GROUPS.get(meter) or []
+        if not variants:
+            continue
+        # 그 박자를 곡별 리듬 풀(cfg['pools'])로 쓰는 곡은 기본 묶음을 지킨다.
+        # 풀의 리듬 세포는 3+3+3+3 기본 묶음에 맞춰져 있어, 변형 묶음을 깔면
+        # 음이 박 경계를 넘는다 (2026-11-30 자진모리 곡에서 확인).
+        if meter in (cfg.get('pools') or {}):
+            continue
+        step = VAR_PHRASE_STEP.get((lv, meter), 2)
+        start = mnum_of_section(cfg, si)
+        for ph in range((count + 3) // 4):
+            if lv == '중급':
+                use_var = (ph % step == step - 1)
+            else:
+                use_var = (ph % step == 1)
+            if not use_var:
+                continue
+            # 곡 번호와 그 박자의 변형 순번으로 묶음을 고른다 → 책 전체에 고루 퍼진다
+            k = seen.get(meter, 0)
+            seen[meter] = k + 1
+            g = variants[(num + k) % len(variants)]
+            for m in range(ph * 4, min(count, ph * 4 + 4)):
+                if start + m in avoid:
+                    continue
+                plan[start + m] = g
+    return plan
+
+
+# 변형 박 묶음을 넣는 프레이즈 간격 (레벨, 박자) → 4마디 프레이즈 몇 개마다 한 번
+VAR_PHRASE_STEP = {
+    ('중급', (5, 8)): 3, ('중급', (7, 8)): 3, ('중급', (12, 8)): 3,
+    ('고급', (5, 8)): 2, ('고급', (7, 8)): 2, ('고급', (12, 8)): 3,
+}
+
+
+def mnum_of_section(cfg, si):
+    """구간 번호 -> 그 구간 첫 마디 번호."""
+    return sum(c for c, _m in cfg['sections'][:si]) + 1
+
+
+def build_piece(cfg, per_system=MEASURES_PER_SYSTEM, breaks_at=None):
+    """곡 하나의 MusicXML. 슬러·이음줄 위치를 정하려고 같은 곡을 두 번 만든다
+    (난수 시드가 같아 두 번의 음표가 완전히 같다)."""
+    _xml, _b, mxs = _build_piece(cfg, per_system, breaks_at, None)
+    dirs = {}
+    for mx in mxs:
+        for i, d in measure_stem_dirs(mx['items']).items():
+            dirs[(mx['number'], i)] = d
+    places = compute_slur_placements(mxs, dirs)
+    # 실측(SVG)에서 슬러가 기둥 쪽으로 그려진 곡은 곡별 지정으로 바로잡는다.
+    for k, v in (cfg.get('slur_place_override') or {}).items():
+        if isinstance(k, str) and ':' in k:
+            m, i = k.split(':')
+            places[(int(m), int(i))] = v
+    return _build_piece(cfg, per_system, breaks_at, places)
+
+
+def _build_piece(cfg, per_system, breaks_at, slur_place):
+    b = PieceBuilder(cfg)
+    sections = cfg['sections']            # [(마디수, meter), ...]
+    total = sum(s[0] for s in sections)
+    if breaks_at is None:
+        breaks_at = tuple(range(1 + per_system, total, per_system)) if per_system else ()
+    spans = line_spans(total, breaks_at)
+    line_of = {}
+    for li, (s, e) in enumerate(spans):
+        for m in range(s, e + 1):
+            line_of[m] = (li, m - s, e)
+
+    key_changes = cfg.get('key_changes', {})   # {마디번호: key}
+    tempos = cfg.get('tempos', {1: 80})
+    dyn_plan = cfg.get('dynamics', {})
+    measure_xmls = []
+    meta_meters = []
+
+    # 1) 마디별 리듬 패턴을 먼저 정한다 (타이 여부를 다음 마디로 판단하기 위해)
+    gplan = grouping_plan(cfg)             # 변형 박 묶음을 쓰는 마디 {마디번호: 묶음}
+    plans = []
+    _n = 0
+    for _si, (_count, _meter) in enumerate(sections):
+        for _k in range(_count):
+            _n += 1
+            _prefs = b.tags_for(cfg['level'], _k % 8)
+            _pat = b.pick_pattern(_meter, _prefs, cadence=(_n == total),
+                                  groups=gplan.get(_n))
+            plans.append(dict(mnum=_n, meter=_meter, pat=_pat, k=_k, si=_si))
+
+    # --- 시퀀스(모방) 계획 -------------------------------------------------
+    # 같은 4마디 프레이즈 안에서 둘째 마디가 앞 마디의 윤곽을 1~3도 옮겨 잇는다.
+    # (리듬도 같게 복사해야 음 수가 맞는다.) 조표·박자가 바뀌는 마디, 곡의
+    # 마지막 마디, 프레이즈 끝 마디는 피한다.
+    def _can_copy(a_i, c_i):
+        if plans[a_i]['meter'] != plans[c_i]['meter']:
+            return False
+        if gplan.get(plans[a_i]['mnum']) != gplan.get(plans[c_i]['mnum']):
+            return False
+        if plans[c_i]['mnum'] in key_changes or plans[c_i]['mnum'] == total:
+            return False
+        if plans[a_i]['mnum'] == total:
+            return False
+        return True
+
+    seq_prob = cfg.get('seq')
+    if seq_prob:
+        rr = random.Random(cfg['seed'] * 7919 + 13)
+        for ph_start in range(0, total - 3, 4):
+            if _can_copy(ph_start, ph_start + 1) and rr.random() < seq_prob:
+                shift = rr.choice([1, 1, 2, -1, -1, -2])
+                plans[ph_start + 1]['pat'] = plans[ph_start]['pat']
+                plans[ph_start + 1]['seq_of'] = ph_start
+                plans[ph_start + 1]['seq_shift'] = shift
+            if _can_copy(ph_start + 2, ph_start + 3) and rr.random() < seq_prob * 0.6:
+                shift = rr.choice([1, 1, 2, -1, -1, -2])
+                plans[ph_start + 3]['pat'] = plans[ph_start + 2]['pat']
+                plans[ph_start + 3]['seq_of'] = ph_start + 2
+                plans[ph_start + 3]['seq_shift'] = shift
+
+    # 한 옥타브 위(내림 활 옥타브 도약) 시퀀스: 지정한 마디부터 앞 두 마디를 그대로
+    for start in (cfg.get('octave_seq') or ()):
+        for k in range(2):
+            a_i, c_i = start - 1 + k, start + 1 + k
+            if not (0 <= a_i < len(plans) and 0 <= c_i < len(plans)):
+                continue
+            if not _can_copy(a_i, c_i):
+                continue
+            plans[c_i]['pat'] = plans[a_i]['pat']
+            plans[c_i]['seq_of'] = a_i
+            plans[c_i]['seq_shift'] = 7 if cfg.get('octave_dir', 1) > 0 else -7
+
+    for _idx, _pl in enumerate(plans):
+            mnum = _pl['mnum']; meter = _pl['meter']; pat = _pl['pat']
+            k = _pl['k']; si = _pl['si']
+            groups = gplan.get(mnum)          # 변형 박 묶음 마디만 값이 있다
+            is_phrase_end = (line_of[mnum][2] == mnum)
+            is_final = (mnum == total)
+            if mnum in key_changes:
+                # 이 마디부터 새 조표로 표기하고, 선율도 새 조의 임시표로 적는다
+                b.set_key(key_changes[mnum])
+            if mnum % 4 == 1 and mnum > 1:
+                b.mel.phrase_start(near=bool(cfg.get('phrase_near')))
+            if mnum in (cfg.get('peak') or {}):
+                b.mel.dpos = b.mel.dpos_near(cfg['peak'][mnum])
+                b.mel.last_dir = -1
+            if mnum in (cfg.get('low') or {}):
+                b.mel.dpos = b.mel.dpos_near(cfg['low'][mnum])
+                b.mel.last_dir = 1
+            seq = None
+            if _pl.get('seq_of') is not None:
+                src_items = measure_xmls[_pl['seq_of']]['items']
+                src = []
+                for it in src_items:
+                    if it['rest'] or it.get('grace'):
+                        continue
+                    if 'dpos' in it:
+                        src.append(it['dpos'])
+                    elif 'pitch' in it:
+                        src.append(b.mel.dpos_of(it['pitch']))
+                shift = _pl['seq_shift']
+                chosen = None
+                if src:
+                    # 시퀀스는 윤곽을 그대로 두는 것이 생명이다. 음 하나라도 연습 음역을
+                    # 벗어나면 그 음만 옥타브를 바꾸지 말고, 무리 전체를 같은 폭으로 옮긴다.
+                    lo, hi = b.mel.lo, b.mel.hi
+
+                    def fits(sh):
+                        return all(lo <= b.mel.midi(d + sh) <= hi for d in src)
+
+                    if abs(shift) == 7:
+                        cands = [shift, -shift]
+                    else:
+                        cands = [shift, shift + 7, shift - 7, shift + 14, shift - 14]
+                    chosen = next((c for c in cands if fits(c)), None)
+                if chosen is not None:
+                    seq = dict(src=src, shift=chosen)
+            tie_ok_next = False
+            if _idx + 1 < len(plans):
+                _nxt, _ = expand(plans[_idx + 1]['pat'])
+                tie_ok_next = len(_nxt) > 0 and not _nxt[0]['rest']
+                if plans[_idx + 1]['mnum'] in key_changes:
+                    tie_ok_next = False      # 조표가 바뀌는 마디로는 타이를 넘기지 않는다
+            items = b.make_measure(meter, pat, mnum, is_phrase_end, is_final,
+                                   tie_ok_next=tie_ok_next, groups=groups, seq=seq)
+
+            # --- 방향 요소 ---
+            dirs = []
+            if mnum in tempos:
+                unit = 'dotted-quarter' if meter in ((6, 8), (9, 8), (12, 8)) else 'quarter'
+                dirs.append(tempo_xml(unit, tempos[mnum]))
+                b.last_dyn = None
+            if mnum in dyn_plan:
+                dirs.append(dyn(dyn_plan[mnum]))
+                b.last_dyn = dyn_plan[mnum]
+            elif si > 0 and k == 0:
+                d = {'기초': 'mf', '중급': 'mp', '고급': 'p'}[cfg['level']]
+                dirs.append(dyn(d))
+                b.last_dyn = d
+            # 고급: subito p (프레이즈 안에서 짧게)
+            pos = line_of[mnum][1]                        # 줄 안에서의 위치
+            phrase = line_of[mnum][0]
+            line_end = line_of[mnum][2]
+            if cfg['level'] == '고급' and mnum in cfg.get('subito', []):
+                dirs.append(words_below('subito p'))
+                if not b.wedge_open:
+                    dirs.append(wedge('crescendo'))
+                    b.wedge_open = True
+                    # 줄을 넘지 않게: 세 마디 뒤 또는 이 줄 끝에서 닫는다
+                    b.wedge_end = min(mnum + 2, line_end)
+                b.features.add('subito p')
+            if mnum in (cfg.get('sf') or ()):
+                dirs.append(dyn('sf'))
+                b.last_dyn = 'sf'
+                b.features.add('sf')
+            # 크레셴도: 홀수 번째 프레이즈 둘째 마디에서 시작해 세 마디 뒤에 닫는다
+            # (줄을 넘지 않게 해서 긴 직선 모양의 헤어핀이 생기지 않도록)
+            elif (cfg['level'] != '기초' and phrase % 2 == 1 and pos == 1
+                  and not b.wedge_open and not is_final):
+                dirs.append(wedge('crescendo'))
+                b.wedge_open = True
+                b.wedge_end = mnum + 2
+            if b.wedge_open and mnum >= b.wedge_end:
+                dirs.append(wedge('stop'))
+                b.wedge_open = False
+            # 곡 마지막
+            if is_final:
+                dirs.append(dyn('p'))
+                if b.wedge_open:
+                    dirs.append(wedge('stop'))
+                    b.wedge_open = False
+
+            # --- 장식음 슬러 정리: 각 grace 무리 뒤 첫 음에 stop 부여 ---
+            for i, it in enumerate(items):
+                if it.get('grace') and i > 0 and not items[i - 1].get('grace'):
+                    for j in range(i + 1, len(items)):
+                        if items[j].get('grace'):
+                            continue
+                        if not items[j]['rest']:
+                            cur = list(items[j].get('gslur') or [])
+                            if 'stop' not in cur:
+                                cur.append('stop')
+                            items[j]['gslur'] = cur
+                        break
+            # --- 노트 XML ---
+            body = []
+            prev_grace = False
+            sdirs = measure_stem_dirs(items)
+            sp = slur_place or {}
+            for _i, it in enumerate(items):
+                if it.get('grace'):
+                    gsl = None if prev_grace else [('start', 2, sp.get((mnum, _i)))]
+                    body.append(note_xml(it['pitch'], 0, it['ntype'], beams=it.get('beams'),
+                                         grace=True, grace_slash=it.get('grace_slash', True),
+                                         slurs=gsl, acc=it.get('acc')))
+                    prev_grace = True
+                elif it['rest']:
+                    prev_grace = False
+                    body.append(note_xml(None, it['dur'], it['ntype'], dot=it['dot'],
+                                         rest=True, beams=it.get('beams')))
+                else:
+                    prev_grace = False
+                    sl = [(t, 1, sp.get((mnum, _i))) for t in (it.get('slur') or [])] + \
+                         [(t, 2, sp.get((mnum, _i))) for t in (it.get('gslur') or [])]
+                    tp = 'below' if sdirs.get(_i) == 'up' else 'above'
+                    body.append(note_xml(it['pitch'], it['dur'], it['ntype'], dot=it['dot'],
+                                         beams=it.get('beams'),
+                                         slurs=sl or None, ties=it.get('tie'), tie_place=tp, place=tp,
+                                         acc=it.get('acc'), mordent=it.get('mordent', False),
+                                         mordent_low=it.get('mordent_low', False),
+                                         trill=it.get('trill', False), stacc=it.get('stacc', False),
+                                         accent=it.get('accent', False), tenuto=it.get('tenuto', False),
+                                         tuplet=it.get('tuplet'), fermata=is_final and it is items[-1],
+                                         bow=it.get('bow'), tup_ratio=it.get('tup')))
+
+            # --- attributes / barline ---
+            attrs = ''
+            if mnum == 1:
+                attrs = (f"      <attributes>\n        <divisions>{DIV_XML}</divisions>\n"
+                         f"        <key><fifths>{b.base_fifths}</fifths></key>\n"
+                         f"        <time><beats>{meter[0]}</beats><beat-type>{meter[1]}</beat-type></time>\n"
+                         f"        <clef><sign>G</sign><line>2</line></clef>\n      </attributes>")
+            else:
+                parts = []
+                if mnum in key_changes:
+                    parts.append(f"        <key><fifths>{KEY_FIFTHS[key_changes[mnum]]}</fifths></key>")
+                if meter != measure_xmls[-1]['meter']:
+                    parts.append(f"        <time><beats>{meter[0]}</beats><beat-type>{meter[1]}</beat-type></time>")
+                if parts:
+                    attrs = "      <attributes>\n" + "\n".join(parts) + "\n      </attributes>"
+
+            if breaks_at is None:
+                sys_break = ('      <print new-system="yes"/>'
+                             if (per_system and mnum % per_system == 1 and mnum > 1) else "")
+            else:
+                sys_break = '      <print new-system="yes"/>' if mnum in breaks_at else ""
+            barline = ''
+            if mnum == total:
+                barline = '      <barline location="right"><bar-style>light-heavy</bar-style></barline>'
+            elif (mnum + 1) in key_changes or (mnum < total and meter != sections_meter(sections, mnum + 1)):
+                barline = '      <barline location="right"><bar-style>light-light</bar-style></barline>'
+
+            measure_xmls.append(dict(number=mnum, body=body, attrs=attrs, sys=sys_break,
+                                     barline=barline, meter=meter, dirs=dirs, items=items,
+                                     groups=groups, seq=bool(seq),
+                                     seq_shift=(seq['shift'] if seq else 0)))
+
+    # --- 최종 XML ---
+    blocks = []
+    for mx in measure_xmls:
+        blocks.append(f'    <measure number="{mx["number"]}">\n{mx["sys"]}\n{mx["attrs"]}\n'
+                      + "\n".join(mx['dirs']) + "\n" + "\n".join(mx['body']) + "\n" + mx['barline'] + "\n    </measure>")
+    xml = ('<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'
+           '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" '
+           '"http://www.musicxml.org/dtds/partwise.dtd">\n'
+           '<score-partwise version="3.1">\n'
+           '  <part-list><score-part id="P1"><part-name></part-name></score-part></part-list>\n'
+           '  <part id="P1">\n' + "\n".join(blocks) + '\n  </part>\n</score-partwise>')
+    return xml, b, measure_xmls
+
+
+def sections_meter(sections, mnum):
+    acc = 0
+    for count, meter in sections:
+        acc += count
+        if mnum <= acc:
+            return meter
+    return sections[-1][1]
+
+
+def check_pools(cfg):
+    """곡별 리듬 묶음(cfg['pools'])이 박자 합과 박 묶음 규칙을 지키는지 검사한다."""
+    problems = []
+    for meter, pats in (cfg.get('pools') or {}).items():
+        for txt in pats:
+            items, tot = expand(txt)
+            if tot != METER_TOTAL[meter]:
+                problems.append(f"{METER_LABEL[meter]} '{txt}' 합 {tot} != {METER_TOTAL[meter]}")
+                continue
+            if meter in ((6, 8), (9, 8), (12, 8), (5, 8), (7, 8)):
+                bad = staff_group_violations(txt, meter)
+                if bad:
+                    problems.append(f"{METER_LABEL[meter]} '{txt}' 박 묶음 {bad}")
+    for meter, txt in (cfg.get('cadence') or {}).items():
+        _items, tot = expand(txt)
+        if tot != METER_TOTAL[meter]:
+            problems.append(f"마침꼴 {METER_LABEL[meter]} '{txt}' 합 {tot}")
+    return problems
+
+
+def check_line_plan(cfg):
+    """줄마다 마디 수·박자가 조판 규칙을 지키는지 검사한다."""
+    total = piece_total(cfg)
+    br = line_breaks(cfg)
+    spans = line_spans(total, br)
+    problems = []
+    if sum(c for c, _ in cfg['sections']) != total:
+        problems.append('sections 합계 오류')
+    problems += check_pools(cfg)
+    if len(spans) != SYSTEMS_PER_PAGE:
+        problems.append(f"줄이 {len(spans)}개 ( {SYSTEMS_PER_PAGE}개여야 함)")
+    for i, (s, e) in enumerate(spans, 1):
+        n = e - s + 1
+        meters = [sections_meter(cfg['sections'], m) for m in range(s, e + 1)]
+        if (12, 8) in meters and n > MAX_TWELVE_EIGHT_PER_SYSTEM:
+            problems.append(f"{i}번째 줄 {n}마디에 12/8 이 들어감")
+        if (4, 4) in meters and meters.count((4, 4)) > MAX_FOUR_FOUR_PER_SYSTEM:
+            problems.append(f"{i}번째 줄 4/4 {meters.count((4, 4))}마디")
+        if n > MEASURES_PER_SYSTEM:
+            problems.append(f"{i}번째 줄 {n}마디 (한 줄 최대 {MEASURES_PER_SYSTEM})")
+    lines = cfg.get('lines')
+    if lines and sum(lines) != total:
+        problems.append(f"lines 합계 {sum(lines)} != 마디 수 {total}")
+    return problems
+
+
+# ----------------------------------------------------------------------------
+# 렌더링
+# ----------------------------------------------------------------------------
+# 조판 옵션 ------------------------------------------------------------------
+# Verovio 의 가로 간격 모형: 음 하나가 차지하는 폭 = spacingLinear x (시가에 따른 값).
+# 시가에 따른 비율 자체는 spacingNonLinear 가 정한다 (0.5 아래면 거의 최소 폭으로 붙고,
+# 1.0 이면 시가에 정확히 비례, 0.6 근처면 한 단(2배)마다 약 1.5배).
+# 2026-11-25: 0.35 는 16분·8분·4분이 거의 같은 폭이 되어 버려(4분:8분 = 1.18,
+#   8분:16분 = 1.00, 점8분:16분 = 1.08) 0.58 로 올렸다.
+#   -> 4분:8분 = 1.48, 8분:16분 = 1.41, 점8분:16분 = 1.79 (work/spacing_check.py 감사)
+# spacingLinear 는 전체 폭의 배율이다. 너무 크면 줄이 페이지에 눌려(정당화 압축)
+# 짧은 음이 다시 긴 음과 같아지고, 너무 작으면 모든 음이 최소 폭에 붙어 같아진다.
+# 0.24 는 줄이 10% 안팎 늘어나며 들어가 압축이 거의 없다 (0.18 에서는 8분:16분 = 1.07 로 붕괴).
+GRACE_BEAM = True          # 2~3음 장식음 무리를 16분 겹빔으로 잇는다
+
+LAYOUT = {
+    "pageWidth": 2250,        # A4 세로형 폭 (2250x3182 = 1:1.414, Verovio 기본 2100x2970 의 1.07배)
+    "pageHeight": 3182,
+    "scale": 29.63,            # 출력 해상도 (PNG 가로 약 2000px 유지)
+    "unit": 7.0,               # 오선 한 칸 크기. 키우면 음표가 커지고 한 줄 마디 수가 줄어든다
+    "font": "Leland",          # SIL OFL 오픈소스 악보 활자
+    "graceFactor": 0.56,       # 장식음 크기 비율 (1.0 = 기본음과 같은 크기, 여기서는 작게)
+    "beamMaxSlope": 20,        # 기본 10°로는 계단처럼 끊기던 장식음 겹빔을 곧게 잇는다
+    "breaks": "encoded",       # 줄 나눔은 악보별 breaks_at 으로 고정
+    "minLastJustification": 0.0,   # 마지막 줄도 오른쪽 여백까지 꽉 채운다
+    "breaksNoWidow": True,   # 마지막 줄에 마디 하나만 남지 않게
+    "spacingLinear": 0.24,     # 간격 전체 배율 (줄이 눌리지 않고 살짝 늘어나도록)
+    "spacingNonLinear": 0.58,  # 시가 비례 정도. 0.5 아래면 짧은 음이 긴 음과 같은 폭이 된다
+    "hairpinSize": 4.5,         # 긴 줄에서도 크레셴도 헤어핀이 실선처럼 보이지 않게
+    "spacingSystem": 14,
+    "justifyVertically": False,   # 세로 배치는 spread_systems() 가 직접 고르게 편다
+    "mnumInterval": 0,
+    "adjustPageHeight": False,
+    "pageMarginTop": 50,
+    "pageMarginBottom": 50,
+    "leftMarginNote": 1.4,     # 음 앞 여백. 장식음 무리가 앞 음에 붙지 않을 만큼만 (시가 비례를 흐리지 않게)
+    "pageMarginLeft": 50,
+    "pageMarginRight": 50,
+    "svgViewBox": True,
+    "svgRemoveXlink": True,
+    "footer": "none",
+    "header": "none",
+}
+
+
+# 줄 나눔 ---------------------------------------------------------------------
+# 한 줄에 6~8마디. 박자·조 변화를 줄 첫머리에 두면 학생이 변화 지점을 놓치지 않는다.
+ALIGNED_BREAKS = SYSTEM_BREAKS      # 9·17·25·33·41·49 — 모든 곡 7단 × 8마디
+MID_LINE_BREAKS = SYSTEM_BREAKS     # 줄 나눔은 같고, 박자·조 변화만 줄 중간에 둔다
+PAGE_MARGIN = 1000                  # 오선 양옆 여백(베로비오 내부 단위)
+TARGET_SVG_PX = 2000                # 곡마다 출력 PNG 가로 폭을 같게 맞춘다
+
+
+def line_breaks(cfg):
+    """곡별 줄 나눔 지점(줄이 시작하는 마디 번호).
+
+    cfg['lines'] 에 줄별 마디 수를 적으면 그것을 그대로 쓰고(12/8 곡처럼 마디 수가
+    다른 곡), 없으면 9·17·25·33·41·49 에서 줄을 바꾼다(56마디 = 7단 × 8마디).
+    """
+    if cfg.get('breaks'):
+        return tuple(cfg['breaks'])
+    lines = cfg.get('lines')
+    if lines:
+        out, acc = [], 0
+        for n in lines[:-1]:
+            acc += n
+            out.append(acc + 1)
+        return tuple(out)
+    return SYSTEM_BREAKS
+
+
+def piece_total(cfg):
+    return sum(c for c, _m in cfg['sections'])
+
+
+def line_counts(breaks_at, total=None):
+    """줄 나눔 지점 -> 줄별 마디 수."""
+    if total is None:
+        total = TOTAL_MEASURES
+    return [e - s + 1 for s, e in line_spans(total, breaks_at)]
+
+
+def system_ink_widths(svg):
+    """줄마다 실제로 그려진 가로 폭(음표·쉼표·조표·마디선 기준)."""
+    ns = '{http://www.w3.org/2000/svg}'
+    root = ET.fromstring(svg)
+    widths = []
+    for g_el in root.iter(f'{ns}g'):
+        if g_el.attrib.get('class') != 'system':
+            continue
+        xs = []
+        for el in g_el.iter():
+            if el.attrib.get('class') not in ('notehead', 'rest', 'meterSig', 'clef',
+                                              'barLine', 'barline'):
+                continue
+            for u in el.iter(f'{ns}use'):
+                m = re.match(r'translate\(([-0-9.]+)[, ]+([-0-9.]+)\)',
+                             u.attrib.get('transform', ''))
+                if m:
+                    xs.append(float(m.group(1)))
+        if xs:
+            widths.append(max(xs) - min(xs))
+    return widths
+
+
+def fit_layout(xml, base=None):
+    """정당화 없이 조판해 가장 넓은 줄이 눌리지 않을 pageWidth 를 구한다.
+    좁은 줄은 자연스럽게 늘어나 여백이 생기고, 넓은 줄은 간격이 그대로 유지된다."""
+    opts = dict(LAYOUT)
+    if base:
+        opts.update(base)
+    tk = verovio.toolkit()
+    probe = dict(opts)
+    probe.update(dict(breaks='encoded', noJustification=True,
+                      pageWidth=9000, pageHeight=9000, adjustPageHeight=False))
+    tk.setOptions(probe)
+    tk.loadData(xml)
+    widths = system_ink_widths(tk.renderToSVG(1))
+    page_w = int(math.ceil((max(widths) + PAGE_MARGIN) / 10.0 * 1.01))
+    scale = round(100.0 * TARGET_SVG_PX / (3 * page_w), 2)
+    return dict(pageWidth=page_w, scale=scale), widths
+
+
+def system_measure_counts(xml, layout=None):
+    """한 페이지에서 줄(system)별 마디 수를 센다."""
+    tk = verovio.toolkit()
+    opts = dict(LAYOUT)
+    if layout:
+        opts.update(layout)
+    tk.setOptions(opts)
+    tk.loadData(xml)
+    svg = tk.renderToSVG(1)
+    root = ET.fromstring(svg)
+    ns = '{http://www.w3.org/2000/svg}'
+    tops = []
+    for g_el in root.iter(f'{ns}g'):
+        if g_el.attrib.get('class') != 'measure':
+            continue
+        y = None
+        for p in g_el.iter(f'{ns}path'):
+            d = p.attrib.get('d', '')
+            if d.startswith('M'):
+                try:
+                    y = float(d.split()[1])
+                except (IndexError, ValueError):
+                    y = None
+                break
+        if y is not None:
+            tops.append(y)
+    counts = []
+    for y in tops:
+        if counts and abs(y - counts[-1][0]) < 50:
+            counts[-1][1] += 1
+        else:
+            counts.append([y, 1])
+    return [c[1] for c in counts]
+
+
+def spread_systems(svg, page_h, top=200, bottom=160):
+    """줄(시스템)을 페이지 높이에 걸쳐 위아래 여백을 같게 두고 고르게 편다.
+
+    베로비오의 세로 정당화는 페이지 아래쪽을 다 쓰지 않아 빈 공간이 남으므로,
+    시스템 그룹을 세로로만 옮겨(translate) 첫 줄부터 마지막 줄까지 같은 간격으로 놓는다.
+    """
+    ns = "{http://www.w3.org/2000/svg}"
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
+    root = ET.fromstring(svg)
+    inner = None
+    for el in root.iter(f"{ns}svg"):
+        if 'definition-scale' in (el.attrib.get('class') or ''):
+            inner = el
+            break
+    if inner is None:
+        return svg
+    groups = [g for g in inner.iter(f"{ns}g") if g.attrib.get('class') == 'system']
+    if len(groups) < 2:
+        return svg
+    k = 10.0                      # definition-scale 안쪽 좌표는 레이아웃 단위의 10배
+
+    def staff_top(g):
+        for st in g.iter(f"{ns}g"):
+            if st.attrib.get('class') == 'staff':
+                for p in st.iter(f"{ns}path"):
+                    m = re.match(r'M\s*([-0-9.]+)[, ]+([-0-9.]+)', p.attrib.get('d', ''))
+                    if m:
+                        return float(m.group(2))
+        return None
+
+    tops = [staff_top(g) for g in groups]
+    if any(t is None for t in tops):
+        return svg
+    # 페이지 여백 그룹의 translate 만큼 이미 내려가 있으므로 함께 고려한다
+    off = 0.0
+    for g in inner.iter(f"{ns}g"):
+        if 'page-margin' in (g.attrib.get('class') or ''):
+            m = re.match(r'translate\(([-0-9.]+)[, ]+([-0-9.]+)\)',
+                         g.attrib.get('transform', ''))
+            if m:
+                off = float(m.group(2))
+            break
+    first = top * k - off
+    step = ((page_h - bottom) * k - off - first) / (len(groups) - 1)
+    for i, g in enumerate(groups):
+        dy = round(first + i * step - tops[i], 1)
+        t = g.attrib.get('transform') or ''
+        g.set('transform', (t + ' ' if t else '') + f'translate(0,{dy})')
+    body = ET.tostring(root, encoding='unicode')
+    return body.replace('class="mNum"', 'class="mNum" fill="#888888" opacity="0.75"')
+
+
+def render(xml, number, outdir, credit='LEE SEUNG CHUL (with AI)',
+           footer='무단 복제 및 배포를 절대 금합니다.', font=None,
+           filename=None, layout=None, total=TOTAL_MEASURES, want_svg=False,
+           label=None):
+    tk = verovio.toolkit()
+    opts = dict(LAYOUT)
+    if layout:
+        opts.update(layout)
+    if font:
+        opts["font"] = font
+    tk.setOptions(opts)
+    tk.loadData(xml)
+    svg = tk.renderToSVG(1)
+    n_meas = svg.count('class="measure"')
+    if n_meas != total:
+        raise RuntimeError(f'#{number}: 1페이지에 마디 {n_meas}개만 들어갔다 ({total}개여야 함)')
+    svg = spread_systems(svg, opts['pageHeight'])
+    svg = svg.replace('class="mNum"', 'class="mNum" fill="#888888" opacity="0.75"')
+    svg = re.sub(r'<rect class="page-margin"[^>]*/>', '', svg)
+
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
+    root = ET.fromstring(svg)
+    ns = "{http://www.w3.org/2000/svg}"
+    for parent in root.iter():
+        for idx_c, child in enumerate(list(parent)):
+            if child.tag == f"{ns}text":
+                txt = "".join(child.itertext()).strip()
+                m_t = re.match(r'^♩(\.?)\s*=\s*([0-9]+)$', txt)
+                if m_t:
+                    has_dot = (m_t.group(1) == ".")
+                    bpm = m_t.group(2)
+                    x_s = child.attrib.get("x")
+                    y_s = child.attrib.get("y")
+                    if not x_s or not y_s:
+                        for ts in child.iter(f"{ns}tspan"):
+                            if "x" in ts.attrib and "y" in ts.attrib:
+                                x_s, y_s = ts.attrib["x"], ts.attrib["y"]
+                                break
+                    if x_s and y_s:
+                        x, y = float(x_s), float(y_s) - 320
+                        g = ET.Element(f"{ns}g", {"class": "tempo-vector"})
+                        head = ET.Element(f"{ns}ellipse", {
+                            "cx": f"{x+85:.1f}", "cy": f"{y-55:.1f}",
+                            "rx": "108", "ry": "70",
+                            "transform": f"rotate(-22 {x+85:.1f} {y-55:.1f})",
+                            "fill": "#111111"})
+                        stem = ET.Element(f"{ns}rect", {
+                            "x": f"{x+164:.1f}", "y": f"{y-460:.1f}",
+                            "width": "32", "height": "405", "fill": "#111111"})
+                        g.append(head)
+                        g.append(stem)
+                        if has_dot:
+                            dot = ET.Element(f"{ns}circle", {
+                                "cx": f"{x+260:.1f}", "cy": f"{y-45:.1f}",
+                                "r": "38", "fill": "#111111"})
+                            g.append(dot)
+                        eq_x = x + (345 if has_dot else 255)
+                        t_el = ET.Element(f"{ns}text", {
+                            "x": f"{eq_x:.1f}", "y": f"{y-10:.1f}",
+                            "font-size": "350",
+                            "font-family": "Noto Sans CJK KR, DejaVu Sans, sans-serif",
+                            "font-weight": "bold", "fill": "#111111"})
+                        t_el.text = f"= {bpm}"
+                        g.append(t_el)
+                        parent.remove(child)
+                        parent.insert(idx_c, g)
+
+    svg = ET.tostring(root, encoding="unicode")
+    svg = re.sub(r'(<svg\b[^>]*>)', r'\1<rect width="100%" height="100%" fill="#ffffff"/>', svg, count=1)
+
+    png_bytes = resvg_py.svg_to_bytes(svg_string=svg, zoom=3)
+    score_rgba = Image.open(io.BytesIO(png_bytes)).convert("RGBA")
+    white_bg = Image.new("RGBA", score_rgba.size, (255, 255, 255, 255))
+    score_img = Image.alpha_composite(white_bg, score_rgba).convert("RGB")
+    score_img = score_img.crop((18, 18, score_img.width - 18, score_img.height - 18))
+
+    font_box = ImageFont.truetype(FONT_KR, 36)
+    font_credit = ImageFont.truetype(FONT_KR, 30)
+    font_footer = ImageFont.truetype(FONT_KR, 26)
+    pad_top, pad_side, pad_bot = 135, 85, 118
+    canvas = Image.new("RGB", (score_img.width + pad_side * 2,
+                               score_img.height + pad_top + pad_bot), "white")
+    draw = ImageDraw.Draw(canvas)
+
+    # 좌상단 번호 박스
+    # 숫자는 상자 테두리 안의 정중앙에 둔다. textbbox 는 (0,0) 기준으로 그린 글자의
+    # 잉크 사각형을 돌려주므로, 그 원점 오프셋(nb[0], nb[1])을 빼야 잉크 자체가
+    # 상자 가운데에 온다 (오프셋을 빼지 않으면 폰트의 윗 여백만큼 아래로 처진다).
+    label = str(label if label else number)
+    nb = draw.textbbox((0, 0), label, font=font_box)
+    tw = nb[2] - nb[0]
+    th = nb[3] - nb[1]
+    box_w = max(72, tw + 34)
+    box_h = 52
+    box_x, box_y = pad_side + 20, 55
+    draw.rectangle([box_x, box_y, box_x + box_w, box_y + box_h], outline="#111111", width=3)
+    draw.text((box_x + (box_w - tw) / 2 - nb[0], box_y + (box_h - th) / 2 - nb[1]),
+              label, fill="#111111", font=font_box)
+
+    # 우상단 크레딧
+    cb = draw.textbbox((0, 0), credit, font=font_credit)
+    draw.text((canvas.width - pad_side - 15 - (cb[2] - cb[0]), 62), credit,
+              fill="#333333", font=font_credit)
+
+    # 하단 문구
+    fb = draw.textbbox((0, 0), footer, font=font_footer)
+    draw.text(((canvas.width - (fb[2] - fb[0])) // 2, canvas.height - 58), footer,
+              fill="#555555", font=font_footer)
+
+    canvas.paste(score_img, (pad_side, pad_top))
+
+    png_out = os.path.join(outdir, f"{filename or f'{number:03d}'}.png")
+    pdf_out = os.path.join(outdir, f"{filename or f'{number:03d}'}.pdf")
+    canvas.save(png_out, optimize=True)
+
+    doc = fitz.open()
+    # 기본은 A4 세로. 내용이 가로로 넓은 경우에만 A4 가로로 담는다
+    if canvas.width >= canvas.height:
+        page_w, page_h = 842, 595
+    else:
+        page_w, page_h = 595, 842
+    page = doc.new_page(width=page_w, height=page_h)
+    buf = io.BytesIO()
+    canvas.save(buf, format="JPEG", quality=92, subsampling=0, optimize=True)
+    scale = min((page_w - 24) / canvas.width, (page_h - 24) / canvas.height)
+    w, h = canvas.width * scale, canvas.height * scale
+    page.insert_image(fitz.Rect((page_w - w) / 2, (page_h - h) / 2,
+                                (page_w + w) / 2, (page_h + h) / 2),
+                      stream=buf.getvalue())
+    doc.save(pdf_out, deflate=True, garbage=4, clean=True)
+    doc.close()
+    if want_svg:
+        return png_out, pdf_out, canvas.size, svg
+    return png_out, pdf_out, canvas.size
+
+
+# ----------------------------------------------------------------------------
+# 검증
+# ----------------------------------------------------------------------------
+def validate_xml(xml, cfg):
+    root = ET.fromstring(xml.split('?>', 1)[1].replace('<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">', ''))
+    part = root.find('part')
+    measures = part.findall('measure')
+    total = sum(s[0] for s in cfg['sections'])
+    assert len(measures) == total, f"measure count {len(measures)} != {total}"
+    lo_cfg, hi_cfg = cfg.get('midi_range', (LOW_MIDI, HIGH_MIDI))
+    problems = []
+    meter = None
+    for idx, m in enumerate(measures, 1):
+        attrs = m.find('attributes')
+        if attrs is not None and attrs.find('time') is not None:
+            t = attrs.find('time')
+            meter = (int(t.find('beats').text), int(t.find('beat-type').text))
+        total = 0
+        for note in m.findall('note'):
+            if note.find('grace') is not None:
+                continue
+            d = int(note.find('duration').text)
+            total += d
+            if note.find('rest') is None:
+                p = note.find('pitch')
+                step = p.find('step').text
+                octv = int(p.find('octave').text)
+                alter = int(p.find('alter').text) if p.find('alter') is not None else 0
+                midi = midi_of(step, octv, alter)
+                if not (LOW_MIDI <= midi <= HIGH_MIDI):
+                    problems.append(f"m{idx} out of range {step}{octv} alter{alter} midi{midi}")
+                elif not (lo_cfg - 1 <= midi <= hi_cfg + 1):
+                    # 곡마다 정한 연습 음역(예: A3~G5)은 선율이 쓰는 범위다. 조표 안의
+                    # 임시표(이웃음·반음 경과)로 경계에서 반음 하나 넘는 일은 악보에
+                    # 남아 있는 곡이 있어(68번 G♯5→A5), 1반음까지는 통과시킨다.
+                    # 절대 음역(해금 A3~C6)은 위에서 따로 검사한다.
+                    problems.append(f"m{idx} outside practice range {step}{octv}x{alter} midi{midi}"
+                                    f" ({lo_cfg}~{hi_cfg})")
+        expect = METER_TOTAL[meter] * XT
+        if total != expect:
+            problems.append(f"m{idx} duration {total} != {expect} ({METER_LABEL[meter]})")
+    if problems:
+        raise AssertionError(f"#{cfg['no']}: " + "; ".join(problems[:8]))
+    return True
+
+
+# ----------------------------------------------------------------------------
+# 테스트 실행
+# ----------------------------------------------------------------------------
+if __name__ == '__main__':
+    cfg = dict(no=1, level='기초', key='Eb', seed=1, sections=[(TOTAL_MEASURES, (4, 4))],
+               tempos={1: 72}, dynamics={1: 'mp'}, title='순차 진행과 기본 슬러')
+    xml, b, mxs = build_piece(cfg)
+    validate_xml(xml, cfg)
+    os.makedirs('out', exist_ok=True)
+    print(render(xml, 1, 'out'))
+    print('features', sorted(b.features))
