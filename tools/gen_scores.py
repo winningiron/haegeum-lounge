@@ -169,6 +169,20 @@ POOLS = {
         ("q te te te q q", "trip"),
         ("q q te te te q", "trip"),
         ("rq q e e q", "rest_start"),
+        # 2026-12-04 리듬 패턴 다양화 — 1박 붓점 자리를 뒤집은 꼴(s de),
+        # 두 박을 걸친 당김·붓점(e q e · dq e · e dq), 16분 세 음 꼴
+        ("s de q q q", "dot16"),
+        ("q s de q q", "dot16"),
+        ("de s s de q q", "dot16"),
+        ("s de de s q q", "dot16"),
+        ("e s s q e s s q", "run"),
+        ("s s s s q q q", "run"),
+        ("e q e q q", "sync"),
+        ("q q e q e", "sync"),
+        ("e q e e q e", "sync"),
+        ("dq e dq e", "sync"),
+        ("s e s q q q", "sync"),
+        ("q s e s q q", "sync"),
     ],
     (3, 4): [
         ("q q q", ""),
@@ -187,6 +201,17 @@ POOLS = {
         ("e e e e e e", "run"),
         ("rq q q", "rest_start"),
         ("e e q rq", "rest_mid"),
+        # 2026-12-04 — 역붓점 · 두 박 당김 · 16분 세 음
+        ("s de q q", "dot16"),
+        ("q s de q", "dot16"),
+        ("de s s de q", "dot16"),
+        ("e q e q", "sync"),
+        ("q e q e", "sync"),
+        ("dq e q", "sync"),
+        ("q dq e", "sync"),
+        ("s e s q q", "sync"),
+        ("e s s e e q", "run"),
+        ("e s s q q", "run"),
     ],
     (2, 4): [
         ("q q", ""),
@@ -200,6 +225,14 @@ POOLS = {
         ("te te te q", "trip"),
         ("rs s e q", "rest_mid"),
         ("q rq", "rest_mid"),
+        # 2026-12-04 — 역붓점 · 한 박 당김 · 두 박 당김
+        ("s de q", "dot16"),
+        ("s e s q", "sync"),
+        ("e q e", "sync"),
+        ("dq e", "sync"),
+        ("e dq", "sync"),
+        ("e s s q", "run"),
+        ("s s e q", "run"),
     ],
     # 복합 박자(6/8·9/8·12/8): 한 박(3/8 = 점4분음표)마다 리듬 덩어리가
     # 스스로 완결되도록 짠다. [8분+8분쉼표+8분] 처럼 깃발이 따로 떨어진
@@ -220,6 +253,14 @@ POOLS = {
         ("re e e dq dq dq", "rest_start"),
         ("dq q e q e dq", "long"),
         ("dq rdq dq dq", "rest_mid"),
+        # 2026-12-04 — 붓점 자리 바꿈(e de s · s de e), 8분-16분 꼴, 한 박 당김
+        ("e de s dq dq dq", "dot16"),
+        ("de s e e de s dq dq", "dot16"),
+        ("s de e dq dq dq", "dot16"),
+        ("e s s e dq dq dq", "run"),
+        ("s s e e dq dq dq", "run"),
+        ("e q e q dq dq", "sync"),
+        ("q e s de e dq dq", "sync"),
     ],
     (6, 8): [
         ("dq dq", ""),
@@ -240,6 +281,16 @@ POOLS = {
         ("dq e e e", "long"),
         ("e e e dq", "long"),
         ("rdq e e e", "rest_start"),
+        # 2026-12-04 — 붓점 자리 바꿈 · 8분-16분 꼴 · 한 박 당김
+        ("e de s dq", "dot16"),
+        ("s de e dq", "dot16"),
+        ("de s e e de s", "dot16"),
+        ("e s s e dq", "run"),
+        ("s s e e dq", "run"),
+        ("e e s s dq", "run"),
+        ("e q e q", "sync"),
+        ("q e s de e", "sync"),
+        ("de s rs s dq", "rest_mid"),
     ],
     (9, 8): [
         ("dq dq dq", ""),
@@ -255,6 +306,14 @@ POOLS = {
         ("q e dq dq", ""),
         ("q e q e dq", ""),
         ("dq rdq dq", "rest_mid"),
+        # 2026-12-04 — 붓점 자리 바꿈 · 8분-16분 꼴 · 한 박 당김
+        ("e de s dq dq", "dot16"),
+        ("s de e dq dq", "dot16"),
+        ("de s e e de s dq", "dot16"),
+        ("e s s e dq dq", "run"),
+        ("s s e e dq dq", "run"),
+        ("e q e q e q", "sync"),
+        ("q e s de e dq", "sync"),
     ],
     # 5/8 = 3+2, 7/8 = 3+2+2 로 묶는다.
     (5, 8): [
@@ -269,6 +328,13 @@ POOLS = {
         ("de s e q", "dot16"),
         ("de s e e e", "dot16"),
         ("rdq q", "rest_start"),
+        # 2026-12-04 — 붓점 자리 바꿈 · 8분-16분 꼴 · 16분쉼표 낀 붓점
+        ("e de s q", "dot16"),
+        ("s de e q", "dot16"),
+        ("e s s e q", "run"),
+        ("s s e e q", "run"),
+        ("e e s s q", "run"),
+        ("de s rs s q", "rest_mid"),
     ],
     (7, 8): [
         ("dq q q", ""),
@@ -284,6 +350,12 @@ POOLS = {
         ("e e e rq q", "rest_mid"),
         ("dq rq q", "rest_mid"),
         ("rdq q q", "rest_start"),
+        # 2026-12-04 — 붓점 자리 바꿈 · 8분-16분 꼴
+        ("e de s q q", "dot16"),
+        ("s de e q q", "dot16"),
+        ("e s s e q q", "run"),
+        ("s s e e q q", "run"),
+        ("q e s s e q", "run"),
     ],
 }
 
@@ -298,9 +370,23 @@ for _meter, _pool in POOLS.items():
 # 초견이 어려워지므로 아예 규칙으로 막는다.
 BEAT_GROUP_OK = {
     18: {('dq',), ('q', 'e'), ('e', 'e', 'e'), ('re', 'e', 'e'),
-         ('de', 's', 'e'), ('rdq',)},
-    12: {('q',), ('dq',), ('e', 'e'), ('re', 'e'), ('rq',), ('de', 's')},
+         ('de', 's', 'e'), ('rdq',),
+         # 2026-12-04 리듬 다양화 — 붓점 자리 바꿈(e de s · s de e),
+         # 8분-16분 꼴 바꿈(e e s s · s s e e), 16분쉼표 낀 붓점(de s rs s)
+         ('e', 'q'), ('e', 's', 's', 'e'), ('de', 'de'),
+         ('e', 'de', 's'), ('s', 'de', 'e'), ('e', 'e', 's', 's'),
+         ('s', 's', 'e', 'e'), ('de', 's', 'rs', 's'), ('s', 's', 'e', 's', 's')},
+    12: {('q',), ('dq',), ('e', 'e'), ('re', 'e'), ('rq',), ('de', 's'),
+         # 2026-12-04 리듬 다양화 — 역붓점(s de), 한 박 당김(s e s), 16분 세 음 꼴
+         ('e', 's', 's'), ('s', 's', 's', 's'), ('e', 're'),
+         ('s', 'de'), ('s', 'e', 's'), ('s', 's', 'e'),
+         ('rs', 's', 'e'), ('s', 'rs', 'e'), ('e', 'rs', 's'), ('e', 's', 'rs')},
 }
+
+# 2026-12-04 — 두 박을 걸치는 당김·붓점 세포 (4분의 n박자).
+# e q e(8분+4분+8분) · dq e(점4분+8분) · e dq(8분+점4분) 는 박 하나로는
+# 나눌 수 없지만 악보에서 흔히 쓰는 꼴이라, 두 박(24단위)을 다 채울 때만 허용한다.
+CROSS_CELLS = {24: (('e', 'q', 'e'), ('dq', 'e'), ('e', 'dq'))}
 
 
 def staff_group_violations(txt, meter, groups=None):
@@ -331,7 +417,29 @@ def staff_group_violations(txt, meter, groups=None):
             atoms.append((starts[k], items[k]['dur'], toks[k]))
             k += 1
     per_beat = {}
+    # 두 박을 걸치는 당김·붓점 세포는 그 두 박을 한 덩어리로 인정한다
+    # (4분의 n박자만 — 6/8·12/8 의 12단위 묶음에는 이런 세포를 쓰지 않는다)
+    cross_ranges, cross_beats = [], set()
+    _k = 0
+    while meter in ((4, 4), (3, 4), (2, 4)) and _k < len(toks):
+        _st = starts[_k]
+        if _st in bounds:
+            _b = bounds.index(_st)
+            if _b + 2 < len(bounds):
+                _acc, _j, _seq = 0, _k, []
+                while _j < len(toks) and _acc < 24:
+                    _acc += items[_j]['dur']
+                    _seq.append(toks[_j])
+                    _j += 1
+                if _acc == 24 and tuple(_seq) in CROSS_CELLS.get(24, ()):
+                    cross_ranges.append((_st, _st + 24))
+                    cross_beats.update({_b, _b + 1})
+                    _k = _j
+                    continue
+        _k += 1
     for st, dur, tok in atoms:
+        if any(a <= st < b for a, b in cross_ranges):
+            continue                 # 두 박 세포 안의 음은 이미 덮은 것으로 센다
         end = st + dur
         if tok == '<tup>':
             # 연음 무리는 그 안에서 박이 끊기면 안 된다. 박을 통으로 걸치는
@@ -359,6 +467,8 @@ def staff_group_violations(txt, meter, groups=None):
         ln = bounds[bi + 1] - bounds[bi]
         if '<tup>' in seq:
             continue                 # 연음 무리가 들어간 박은 세포 검사에서 뻐준다
+        if bi in cross_beats:
+            continue
         if tuple(seq) not in BEAT_GROUP_OK[ln]:
             bad.append(f"{bi + 1}번째 박 {' '.join(seq)}")
     return bad
@@ -393,8 +503,9 @@ VARIANT_GROUPS = {
 # 그룹 하나(8분음표 2개 = 12 · 3개 = 18) 안에서 스스로 완결되는 리듬 세포.
 # BEAT_GROUP_OK 와 같은 덩어리이며, 변형 묶음 마디의 리듬은 이 세포를 이어 붙여 만든다.
 GROUP_CELLS = {
-    12: ['q', 'e e', 'de s', 're e', 'rq'],
-    18: ['dq', 'q e', 'e e e', 're e e', 'de s e', 'rdq'],
+    12: ['q', 'e e', 'de s', 're e', 'rq', 's de', 's e s', 's s e', 'e s s'],
+    18: ['dq', 'q e', 'e e e', 're e e', 'de s e', 'rdq',
+         'e de s', 's de e', 'e e s s', 's s e e'],
 }
 
 
@@ -759,6 +870,8 @@ class Melody:
         self.last_dir = 0
         self.same_dir = 0
         self.last_interval = 0
+        self.phrase_no = 0      # 프레이즈 시작 자리를 돌려 쓰는 차례
+        self.phrase_off = 0     # 프레이즈마다 머무는 자리를 옮기는 폭 (계이름 자리)
         self.set_key(fifths)
 
     def set_key(self, fifths):
@@ -849,13 +962,24 @@ class Melody:
         if self.level != '고급' and abs(self.last_interval) >= 4 and self.last_dir:
             if r.random() < 0.75:
                 d, span = -self.last_dir, r.choice([1, 2])
-        # 음역 중앙으로 회귀 (A4 부근)
-        if self.dpos >= 37:
+        elif self.level == '고급' and self.last_interval >= 4 and self.last_dir:
+            # 2026-12-04 고급도 5도 이상 도약은 반대방향 2도로 풀어 준다 (skip-step).
+            if r.random() < 0.62:
+                d, span = -self.last_dir, 1
+        else:
+            # 2026-12-04 중급·고급 — 같은 방향 2도가 잇따르면 한 번은 3~4도로 꽝어
+            # 단순 순차 상·하행만 이어지는 단조로움을 없앤다.
+            if self.level != '기초' and self.same_dir >= 2 and self.last_interval <= 2 \
+                    and self.last_dir and r.random() < 0.34:
+                span = r.choice([2, 3, 4])
+        # 음역 중앙으로 회귀 (프레이즈마다 조금 다른 자리로 머문다)
+        _c = 33 + self.phrase_off
+        if self.dpos >= _c + 4:
             d = -1 if r.random() < 0.55 else d
-        elif self.dpos <= 30:
+        elif self.dpos <= _c - 3:
             d = 1 if r.random() < 0.55 else d
         elif r.random() < 0.15:
-            d = 1 if self.dpos < 33 else -1
+            d = 1 if self.dpos < _c else -1
         cand = self.dpos + d * span
         # 음역 밖이면 반사
         tries = 0
@@ -864,7 +988,14 @@ class Melody:
             cand = self.dpos + d * span
             tries += 1
         if not self.in_range(cand):
-            cand = self.dpos + (1 if self.dpos < 33 else -1)
+            # 2026-12-04 — 지정한 저취·꼭짓점(cfg['low']·['peak'])에서 시작해
+            # 음역 밖으로 밀린 경우, 가운데 쪽으로 한 걸음씩 당겨 반드시 안으로 넣는다.
+            cand = self.dpos
+            _step = 1 if self.dpos < 33 else -1
+            for _ in range(14):
+                cand += _step
+                if self.in_range(cand):
+                    break
         if chord_end:
             cand = self.snap_chord(cand)
         # 같은 음 반복 최소화
@@ -908,8 +1039,19 @@ class Melody:
             self.last_dir = 0
             self.same_dir = 0
             self.last_interval = 0
+            self.phrase_off = 0
             return
-        target = r.choice([31, 32, 33, 34, 35, 36])
+        # 2026-12-04 프레이즈 대비 — 프레이즈마다 머무는 자리를 달리한다.
+        # (예전에는 모든 프레이즈가 31~36 에서 시작해 곡이 한 자리에서 맴돌았다)
+        if self.level == '기초':
+            target = r.choice([31, 32, 33, 34, 35, 36])
+        else:
+            off = (0, 2, -2, 1, 3, -1, 0, -3)[self.phrase_no % 8]
+            self.phrase_no += 1
+            while off and not self.in_range(33 + off):
+                off += -1 if off > 0 else 1
+            self.phrase_off = off
+            target = 33 + off + r.choice([-1, 0, 0, 1])
         if self.in_range(target):
             self.dpos = target
         self.last_dir = 0
@@ -1156,6 +1298,10 @@ class PieceBuilder:
             if i in (1, 5):
                 return ["rest_mid"]
             if i in (2, 6):
+                # 2026-12-04 — 한 자리는 두 박 당김·붓점(e q e · dq e)도 섞는다
+                # (초급 단계는 한 박 결만 — 두 박 당김은 중급·고급부터)
+                if i == 6 and (self.cfg.get('tier') or self.cfg['level']) in ('중급', '고급'):
+                    return ["dot16", "sync"]
                 return ["dot16"]
             if i == 3:
                 return ["trip", "run"]
@@ -1172,7 +1318,8 @@ class PieceBuilder:
         if i in (0, 2, 4, 6):
             return ["rest_mid", "rest_mid", "rest_start"]
         if i in (1, 5):
-            return ["dot16"]
+            # 2026-12-04 — 고급도 한 자리는 두 박 당김(e q e · dq e)을 섞는다
+            return ["dot16", "sync"] if i == 5 else ["dot16"]
         if i == 3:
             return ["run", "rest_mid"]
         return ["", "dot16"]

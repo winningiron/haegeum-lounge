@@ -167,6 +167,10 @@ class MockBuilder(g.PieceBuilder):
         if pool is None:
             base = g.POOLS[meter]
             cands = [p for p in base if p[1] == tag]
+            # 2026-12-04 — 붓점 마디에 두 박 당김·붓점(e q e · dq e)도 섞는다
+            # (입문 단계 tier1 은 제외 — 한 박 결만 익히는 구간이다)
+            if tag == 'dot16' and self.cfg.get('tier', 0) >= 2:
+                cands = cands + [p for p in base if p[1] == 'sync']
             if not cands:
                 cands = base
             pool = cands
