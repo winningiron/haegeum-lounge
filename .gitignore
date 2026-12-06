@@ -2,3 +2,4 @@ tools/source/*.pkl
 work/
 __pycache__/
 tools/__pycache__/
+tools/source/*.bak-*

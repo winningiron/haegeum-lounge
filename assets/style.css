@@ -129,10 +129,12 @@ a{color:inherit}
 @media(max-width:720px){
   .filters{margin:10px 14px 0;padding:10px 12px 9px;border-radius:12px}
   .f-row{gap:8px;align-items:flex-start}
-  .f-label{width:28px;padding-top:7px}
-  .f-chips{flex-wrap:wrap;gap:4px;padding-right:2px}
-  .chip{height:27px;padding:0 9px;font-size:11.5px;gap:4px}
-  .chip i{font-size:10px}
+  .f-label{width:28px;padding-top:9px}
+  .f-chips{flex-wrap:wrap;gap:6px;padding-right:2px}
+  /* 2026-12-06: 27px·11.5px는 손가락으로 짚기 좁아 34px·12.5px로 키웠다 */
+  .chip{height:34px;padding:0 12px;font-size:12.5px;gap:5px;border-radius:17px}
+  .chip i{font-size:11px}
+  .f-reset{height:34px;padding:0 13px;font-size:12.5px}
 }
 
 /* ---------- view tabs (악보 / 실전 곡 / 자료) ---------- */

@@ -41,7 +41,9 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 SCORES = os.path.join(REPO, 'scores')
 THUMBS = os.path.join(SCORES, 'thumb')
 SOURCE = os.path.join(REPO, 'tools', 'source')
-VER = 6        # 5: 2026-12-04 16분쉼표 리듬 패턴 다양화 · 6: 리듬·박자·선율 다양화
+VER = 7        # 5: 2026-12-04 16분쉼표 리듬 패턴 다양화 · 6: 리듬·박자·선율 다양화 ·
+               # 7: 2026-12-06 단계명과 실제 박자 정합(중모리·자진모리 12/8, 굿거리 6/8·9/8,
+               #    5/8·7/8 변박, 9연음 9/8을 그 단계 전 곡이 실제로 지나게)
 BASE_NO = 1400
 PER_STAGE = 25
 
@@ -69,21 +71,25 @@ STAGES = [
     dict(key='gutgeori', name='굿거리·세마치', tier=2, level='중급', dyn='mp',
          bpm=(66, 94), star=(1.5, 2.0), segs=(2, 3), grace=(0.08, 0.24), hi=(78, 82),
          meters=[M68, M68, M98, M34, M24, M128],
+         need=[(M68, M98)],
          sig=[('dot16', 3), ('trip', 2), ('rest_mid', 2), ('rest_start', 1)],
          fill=[('', 3), ('dot16', 3), ('long', 2), ('rest_mid', 2), ('run', 1)]),
     dict(key='jungmori', name='중모리 12/8', tier=2, level='중급', dyn='mp',
          bpm=(58, 86), star=(2.0, 2.5), segs=(2, 4), grace=(0.10, 0.28), hi=(79, 83),
          meters=[M128, M128, M128, M68, M44],
+         need=[(M128,)],
          sig=[('dot16', 3), ('long', 2), ('rest_mid', 2), ('rest_start', 1)],
          fill=[('', 3), ('dot16', 3), ('long', 2), ('rest_mid', 2), ('run', 1)]),
     dict(key='jajinmori', name='자진모리 12/8', tier=3, level='중급', dyn='mf',
          bpm=(92, 120), star=(2.5, 3.0), segs=(3, 4), grace=(0.12, 0.30), hi=(80, 84),
          meters=[M128, M128, M128, M68, M98, M44],
+         need=[(M128,)],
          sig=[('tup5', 2), ('dot16', 3), ('rest_mid', 2), ('run', 1)],
          fill=[('', 3), ('dot16', 3), ('run', 2), ('rest_mid', 1), ('long', 1), ('tup5', 1)]),
     dict(key='byeonbak', name='5/8·7/8 변박', tier=3, level='중급', dyn='mf',
          bpm=(68, 94), star=(3.0, 3.0), segs=(3, 5), grace=(0.12, 0.32), hi=(81, 84),
          meters=[M58, M58, M78, M78, M44, M34],
+         need=[(M58, M78)],
          sig=[('dot16', 2), ('rest_start', 2), ('rest_mid', 1), ('run', 1)],
          fill=[('', 3), ('dot16', 3), ('rest_start', 2), ('rest_mid', 2), ('run', 2), ('long', 1)]),
     dict(key='five', name='5연음 실전', tier=3, level='고급', dyn='mf',
@@ -99,6 +105,7 @@ STAGES = [
     dict(key='nine', name='9연음·긴 연음', tier=4, level='고급', dyn='mp',
          bpm=(52, 66), star=(4.0, 4.0), segs=(3, 6), grace=(0.16, 0.40), hi=(83, 84),
          meters=[M128, M98, M68, M44],
+         need=[(M98,)],
          sig=[('tup9', 2), ('long5', 1), ('dot16', 2), ('rest_mid', 1)],
          fill=[('', 2), ('dot16', 2), ('long', 1), ('rest_mid', 2), ('run', 1), ('tup5', 1)]),
     dict(key='modulation', name='조바꿈·임시표', tier=4, level='고급', dyn='mf',
@@ -166,6 +173,26 @@ def sample_sections(spec, rng, segs_n):
     return secs
 
 
+def ensure_need(spec, secs):
+    """단계명이 약속한 박자를 그 곡이 실제로 지나가게 한다.
+
+    2026-12-06: sample_sections 가 단계의 후보 박자에서 무작위로 골라, '중모리 12/8' 단계
+    25곡 중 17곡에 12/8 이 없었다. 앞 구간의 박자를 단계 대표 박자로 바꿔 25곡 모두
+    단계명을 따라가게 맞춘다(마디 수·구간 수는 그대로).
+    """
+    need = spec.get('need')
+    if not need or not secs:
+        return secs
+    secs = list(secs)
+    for group in need:
+        if any(m in group for m in (x[1] for x in secs)):
+            continue
+        # 첫 구간을 단계 대표 박자로 바꿔 곡이 그 장단으로 시작하게 한다(끝 구간은 그대로)
+        c, _ = secs[0]
+        secs[0] = (c, group[0])
+    return secs
+
+
 def build_one_config(si, k, attempt):
     spec = STAGES[si]
     keys = KEYS_BY_STAGE[si]
@@ -178,6 +205,7 @@ def build_one_config(si, k, attempt):
     elif rng.random() < 0.3:
         segs_n = max(1, segs_n - 1)
     secs = sample_sections(spec, rng, segs_n)
+    secs = ensure_need(spec, secs)
     total = sum(c for c, _ in secs)
     if not (40 <= total <= 58):
         return None
@@ -394,6 +422,137 @@ def save_rows(rows):
         f.write('\n]};\n')
 
 
+def fix_stages():
+    """단계명과 실제 박자가 어긋나는 곡만 다시 만들어, 단계명을 100% 따라가게 한다.
+
+    · 곡 번호(P·파일 번호)는 그대로 둔다 — ★ 표시·즐겨찾기가 다른 곡으로 옮겨가지 않게.
+    · 대신 새 곡의 난이도 지수(_idx)가 앞·뒤 곡 사이에 들어오는 구성을 찾아
+      단계 안의 '쉬운 곡 → 어려운 곡' 순서를 지킨다.
+    """
+    pcs = pickle.load(open(CACHE, 'rb'))
+    bystage = collections.defaultdict(list)
+    for i, c in enumerate(pcs):
+        bystage[c['stage']].append(i)
+    fixed, failed = [], []
+    for si, spec in enumerate(STAGES):
+        need = spec.get('need')
+        if not need:
+            continue
+        idxs = bystage[spec['key']]
+        for pos, i in enumerate(idxs):
+            c = pcs[i]
+            meters = [m for _, m in c['sections']]
+            if all(any(m in grp for m in meters) for grp in need):
+                continue
+            prev_idx = pcs[idxs[pos - 1]]['_idx'] if pos > 0 else None
+            next_idx = pcs[idxs[pos + 1]]['_idx'] if pos + 1 < len(idxs) else None
+            cand, best_gap, fits = None, None, False
+            for attempt in range(800):
+                cc = build_one_config(si, c['local'], attempt)
+                if not cc:
+                    continue
+                ms = [m for _, m in cc['sections']]
+                if not all(any(m in grp for m in ms) for grp in need):
+                    continue
+                try:
+                    xml, mxs = P.build_one(cc)
+                except AssertionError:
+                    continue
+                mt = P.measure_metrics(cc, mxs)
+                cc['_xml'], cc['_mxs'], cc['_mt'] = xml, mxs, mt
+                cc['_idx'] = P.raw_score(mt, cc)
+                ok = ((prev_idx is None or cc['_idx'] >= prev_idx) and
+                      (next_idx is None or cc['_idx'] <= next_idx))
+                gap = abs(cc['_idx'] - c['_idx'])
+                if ok:
+                    cand, best_gap, fits = cc, gap, True
+                    break
+                if best_gap is None or gap < best_gap:
+                    cand, best_gap = cc, gap
+            if cand is None:
+                failed.append(c['m'])
+                continue
+            for f in ('gid', 'm', 'no', 'title', 'stars', 'local', 'star_band',
+                      'key', 'stage', 'stage_name', 'tier', 'level'):
+                cand[f] = c[f]
+            cand['groups_plan'] = {mx['number']: tuple(mx['groups'])
+                                   for mx in cand['_mxs'] if mx.get('groups')}
+            pcs[i] = cand
+            fixed.append((c['m'], c['no'], '/'.join(P.meters_label(c['sections'])),
+                          '/'.join(P.meters_label(cand['sections'])), fits))
+    with open(CACHE, 'wb') as f:
+        pickle.dump(pcs, f)
+    for code, no, oldm, newm, fits in fixed:
+        cfg = [x for x in pcs if x['no'] == no][0]
+        P.render_one(cfg, cfg['_xml'])
+        svg_sys, mxs, total = et.svg_systems(cfg)
+        png_sys, W, H = et.png_systems(cfg['no'])
+        boxes, systems = et.measure_boxes(cfg, svg_sys, png_sys, W, H,
+                                          g.line_counts(g.line_breaks(cfg), total))
+        tl = et.build_timeline(cfg, total, mxs, boxes, systems, H)
+        with open(os.path.join(et.OUT, f"{cfg['no']:03d}.json"), 'w', encoding='utf-8') as f:
+            json.dump(tl, f, ensure_ascii=False, separators=(',', ':'))
+        print(f"{code} {oldm} → {newm} 재조판 {'(순서 유지)' if fits else '(지수 근사)'}", flush=True)
+    save_rows([make_row(c) for c in pcs])
+    print('바꾼 곡', len(fixed), '실패', failed)
+
+
+SLOT_FIELDS = ('gid', 'm', 'no', 'title', 'stars', 'local', 'star_band')
+
+
+def order_stages():
+    """단계 안에서 난이도 지수(_idx)가 번호 순으로 올라가게, 어긋난 이웃 곡의 내용만 맞바꾼다.
+
+    fix_stages 가 곡 번호는 그대로 둔 채 내용을 바꾸면 지수가 살짝 뒤집히는 곳이 생긴다.
+    그때 내용(악보·리듬·조표)만 이웃과 맞바꾸고 번호·제목은 그 자리에 둔다.
+    """
+    pcs = pickle.load(open(CACHE, 'rb'))
+    bystage = collections.defaultdict(list)
+    for i, c in enumerate(pcs):
+        bystage[c['stage']].append(i)
+    touched = set()
+    swaps = 0
+    for _ in range(400):
+        pair = None
+        for spec in STAGES:
+            idxs = bystage[spec['key']]
+            for p in range(len(idxs) - 1):
+                i, j = idxs[p], idxs[p + 1]
+                if pcs[i]['_idx'] > pcs[j]['_idx'] + 1e-9:
+                    pair = (i, j)
+                    break
+            if pair:
+                break
+        if not pair:
+            break
+        i, j = pair
+        a, b = pcs[i], pcs[j]
+        slot_a = {f: a[f] for f in SLOT_FIELDS}
+        slot_b = {f: b[f] for f in SLOT_FIELDS}
+        pcs[i], pcs[j] = b, a
+        for f in SLOT_FIELDS:
+            pcs[i][f] = slot_a[f]
+            pcs[j][f] = slot_b[f]
+        touched.add(pcs[i]['no'])
+        touched.add(pcs[j]['no'])
+        swaps += 1
+    with open(CACHE, 'wb') as f:
+        pickle.dump(pcs, f)
+    for no in sorted(touched):
+        cfg = [x for x in pcs if x['no'] == no][0]
+        P.render_one(cfg, cfg['_xml'])
+        svg_sys, mxs, total = et.svg_systems(cfg)
+        png_sys, W, H = et.png_systems(cfg['no'])
+        boxes, systems = et.measure_boxes(cfg, svg_sys, png_sys, W, H,
+                                          g.line_counts(g.line_breaks(cfg), total))
+        tl = et.build_timeline(cfg, total, mxs, boxes, systems, H)
+        with open(os.path.join(et.OUT, f"{cfg['no']:03d}.json"), 'w', encoding='utf-8') as f:
+            json.dump(tl, f, ensure_ascii=False, separators=(',', ':'))
+        print(cfg['m'], '재조판', '/'.join(P.meters_label(cfg['sections'])), '지수', round(cfg['_idx'], 3), flush=True)
+    save_rows([make_row(c) for c in pcs])
+    print('맞바꿈', swaps, '회 · 다시 조판', len(touched), '곡')
+
+
 def main(only=None):
     os.makedirs(THUMBS, exist_ok=True)
     rows = []
@@ -432,6 +591,12 @@ if __name__ == '__main__':
             print(cfg['m'], cfg['stage'], cfg['key'], '/'.join(P.meters_label(cfg['sections'])),
                   cfg['stars'], round(cfg['_idx'], 1))
         print('구성 검사 통과', len(practice_pieces()), '곡')
+        sys.exit(0)
+    if '--fix-stages' in args:
+        fix_stages()
+        sys.exit(0)
+    if '--order-stages' in args:
+        order_stages()
         sys.exit(0)
     if '--rows' in args:
         save_rows([make_row(c) for c in practice_pieces()])

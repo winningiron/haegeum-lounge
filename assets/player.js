@@ -443,9 +443,13 @@ window.LoungePlayer = (function () {
   // 오선 높이(h)의 1.4배까지 넉넉히 잡아 덧줄 음표(A3~C4·A5~C6)와 슬러·모르덴트·
   // 아티큘레이션이 테두리에 걸리지 않게 하고, 이웃 단과 겹치지 않도록
   // 단 사이 빈틈의 절반을 넘지 않게 제한한다.
-  const PAD_RATIO = 1.4;
+  /* 2026-12-06: 1.4 → 0.22 — 마디 강조 상자가 오선 위아래로 두 줄씩 덮어
+     악보를 가리던 문제. 마디 상자(b.h)는 이미 음표·덧줄 잉크를 감싼 높이라
+     몇 px 여유만 주면 된다. 위아래 간격(upRoom/dnRoom) 안으로 한 번 더 자른다. */
+  const PAD_RATIO = 0.22;
   function barPad(b) {
-    const H = S.geo.h, want = b.h * H * PAD_RATIO;
+    const H = S.geo.h;
+    const want = Math.max(3, Math.min(10, b.h * H * PAD_RATIO));
     const syss = S.tl.systems, sys = syss[b.s];
     const upRoom = (b.s > 0 ? sys.y0 - syss[b.s - 1].y1 : sys.y0) * H / 2 - 1;
     const dnRoom = (b.s + 1 < syss.length ? syss[b.s + 1].y0 - sys.y1 : 1 - sys.y1) * H / 2 - 1;
