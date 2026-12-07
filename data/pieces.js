@@ -29,9 +29,9 @@ window.PIECES = [
    "온음표·2분음표"
   ],
   "mod": false,
-  "image": "scores/001.png?v=19",
-  "pdf": "scores/001.pdf?v=19",
-  "thumb": "scores/thumb/001.jpg?v=19"
+  "image": "scores/001.png?v=20",
+  "pdf": "scores/001.pdf?v=20",
+  "thumb": "scores/thumb/001.jpg?v=20"
  },
  {
   "no": 2,
@@ -63,9 +63,9 @@ window.PIECES = [
    "3도 음정"
   ],
   "mod": false,
-  "image": "scores/002.png?v=19",
-  "pdf": "scores/002.pdf?v=19",
-  "thumb": "scores/thumb/002.jpg?v=19"
+  "image": "scores/002.png?v=20",
+  "pdf": "scores/002.pdf?v=20",
+  "thumb": "scores/thumb/002.jpg?v=20"
  },
  {
   "no": 3,
@@ -96,9 +96,9 @@ window.PIECES = [
    "점2분음표·4분음표"
   ],
   "mod": false,
-  "image": "scores/003.png?v=19",
-  "pdf": "scores/003.pdf?v=19",
-  "thumb": "scores/thumb/003.jpg?v=19"
+  "image": "scores/003.png?v=20",
+  "pdf": "scores/003.pdf?v=20",
+  "thumb": "scores/thumb/003.jpg?v=20"
  },
  {
   "no": 4,
@@ -129,9 +129,9 @@ window.PIECES = [
    "점2분음표"
   ],
   "mod": false,
-  "image": "scores/004.png?v=19",
-  "pdf": "scores/004.pdf?v=19",
-  "thumb": "scores/thumb/004.jpg?v=19"
+  "image": "scores/004.png?v=20",
+  "pdf": "scores/004.pdf?v=20",
+  "thumb": "scores/thumb/004.jpg?v=20"
  },
  {
   "no": 5,
@@ -162,9 +162,9 @@ window.PIECES = [
    "4분음표·4분쉼표"
   ],
   "mod": false,
-  "image": "scores/005.png?v=19",
-  "pdf": "scores/005.pdf?v=19",
-  "thumb": "scores/thumb/005.jpg?v=19"
+  "image": "scores/005.png?v=20",
+  "pdf": "scores/005.pdf?v=20",
+  "thumb": "scores/thumb/005.jpg?v=20"
  },
  {
   "no": 6,
@@ -195,9 +195,9 @@ window.PIECES = [
    "4분음표·4분쉼표"
   ],
   "mod": false,
-  "image": "scores/006.png?v=19",
-  "pdf": "scores/006.pdf?v=19",
-  "thumb": "scores/thumb/006.jpg?v=19"
+  "image": "scores/006.png?v=20",
+  "pdf": "scores/006.pdf?v=20",
+  "thumb": "scores/thumb/006.jpg?v=20"
  },
  {
   "no": 7,
@@ -228,9 +228,9 @@ window.PIECES = [
    "점4분음표"
   ],
   "mod": false,
-  "image": "scores/007.png?v=19",
-  "pdf": "scores/007.pdf?v=19",
-  "thumb": "scores/thumb/007.jpg?v=19"
+  "image": "scores/007.png?v=20",
+  "pdf": "scores/007.pdf?v=20",
+  "thumb": "scores/thumb/007.jpg?v=20"
  },
  {
   "no": 8,
@@ -261,9 +261,9 @@ window.PIECES = [
    "8분음표"
   ],
   "mod": false,
-  "image": "scores/008.png?v=19",
-  "pdf": "scores/008.pdf?v=19",
-  "thumb": "scores/thumb/008.jpg?v=19"
+  "image": "scores/008.png?v=20",
+  "pdf": "scores/008.pdf?v=20",
+  "thumb": "scores/thumb/008.jpg?v=20"
  },
  {
   "no": 9,
@@ -294,9 +294,9 @@ window.PIECES = [
    "8분음표"
   ],
   "mod": false,
-  "image": "scores/009.png?v=19",
-  "pdf": "scores/009.pdf?v=19",
-  "thumb": "scores/thumb/009.jpg?v=19"
+  "image": "scores/009.png?v=20",
+  "pdf": "scores/009.pdf?v=20",
+  "thumb": "scores/thumb/009.jpg?v=20"
  },
  {
   "no": 10,
@@ -328,9 +328,9 @@ window.PIECES = [
    "슬러"
   ],
   "mod": false,
-  "image": "scores/010.png?v=19",
-  "pdf": "scores/010.pdf?v=19",
-  "thumb": "scores/thumb/010.jpg?v=19"
+  "image": "scores/010.png?v=20",
+  "pdf": "scores/010.pdf?v=20",
+  "thumb": "scores/thumb/010.jpg?v=20"
  },
  {
   "no": 11,
@@ -361,9 +361,9 @@ window.PIECES = [
    "8분음표"
   ],
   "mod": false,
-  "image": "scores/011.png?v=19",
-  "pdf": "scores/011.pdf?v=19",
-  "thumb": "scores/thumb/011.jpg?v=19"
+  "image": "scores/011.png?v=20",
+  "pdf": "scores/011.pdf?v=20",
+  "thumb": "scores/thumb/011.jpg?v=20"
  },
  {
   "no": 12,
@@ -394,9 +394,9 @@ window.PIECES = [
    "8분음표"
   ],
   "mod": false,
-  "image": "scores/012.png?v=19",
-  "pdf": "scores/012.pdf?v=19",
-  "thumb": "scores/thumb/012.jpg?v=19"
+  "image": "scores/012.png?v=20",
+  "pdf": "scores/012.pdf?v=20",
+  "thumb": "scores/thumb/012.jpg?v=20"
  },
  {
   "no": 13,
@@ -427,9 +427,9 @@ window.PIECES = [
    "8분음표"
   ],
   "mod": false,
-  "image": "scores/013.png?v=19",
-  "pdf": "scores/013.pdf?v=19",
-  "thumb": "scores/thumb/013.jpg?v=19"
+  "image": "scores/013.png?v=20",
+  "pdf": "scores/013.pdf?v=20",
+  "thumb": "scores/thumb/013.jpg?v=20"
  },
  {
   "no": 14,
@@ -460,9 +460,9 @@ window.PIECES = [
    "8분쉼표"
   ],
   "mod": false,
-  "image": "scores/014.png?v=19",
-  "pdf": "scores/014.pdf?v=19",
-  "thumb": "scores/thumb/014.jpg?v=19"
+  "image": "scores/014.png?v=20",
+  "pdf": "scores/014.pdf?v=20",
+  "thumb": "scores/thumb/014.jpg?v=20"
  },
  {
   "no": 15,
@@ -493,9 +493,9 @@ window.PIECES = [
    "8분음표 연결"
   ],
   "mod": false,
-  "image": "scores/015.png?v=19",
-  "pdf": "scores/015.pdf?v=19",
-  "thumb": "scores/thumb/015.jpg?v=19"
+  "image": "scores/015.png?v=20",
+  "pdf": "scores/015.pdf?v=20",
+  "thumb": "scores/thumb/015.jpg?v=20"
  },
  {
   "no": 16,
@@ -527,9 +527,9 @@ window.PIECES = [
    "쉼표"
   ],
   "mod": false,
-  "image": "scores/016.png?v=19",
-  "pdf": "scores/016.pdf?v=19",
-  "thumb": "scores/thumb/016.jpg?v=19"
+  "image": "scores/016.png?v=20",
+  "pdf": "scores/016.pdf?v=20",
+  "thumb": "scores/thumb/016.jpg?v=20"
  },
  {
   "no": 17,
@@ -560,9 +560,9 @@ window.PIECES = [
    "8분쉼표"
   ],
   "mod": false,
-  "image": "scores/017.png?v=19",
-  "pdf": "scores/017.pdf?v=19",
-  "thumb": "scores/thumb/017.jpg?v=19"
+  "image": "scores/017.png?v=20",
+  "pdf": "scores/017.pdf?v=20",
+  "thumb": "scores/thumb/017.jpg?v=20"
  },
  {
   "no": 18,
@@ -593,9 +593,9 @@ window.PIECES = [
    "8분음표"
   ],
   "mod": false,
-  "image": "scores/018.png?v=19",
-  "pdf": "scores/018.pdf?v=19",
-  "thumb": "scores/thumb/018.jpg?v=19"
+  "image": "scores/018.png?v=20",
+  "pdf": "scores/018.pdf?v=20",
+  "thumb": "scores/thumb/018.jpg?v=20"
  },
  {
   "no": 19,
@@ -626,9 +626,9 @@ window.PIECES = [
    "2분음표·8분음표"
   ],
   "mod": false,
-  "image": "scores/019.png?v=19",
-  "pdf": "scores/019.pdf?v=19",
-  "thumb": "scores/thumb/019.jpg?v=19"
+  "image": "scores/019.png?v=20",
+  "pdf": "scores/019.pdf?v=20",
+  "thumb": "scores/thumb/019.jpg?v=20"
  },
  {
   "no": 20,
@@ -660,9 +660,9 @@ window.PIECES = [
    "붙임줄"
   ],
   "mod": false,
-  "image": "scores/020.png?v=19",
-  "pdf": "scores/020.pdf?v=19",
-  "thumb": "scores/thumb/020.jpg?v=19"
+  "image": "scores/020.png?v=20",
+  "pdf": "scores/020.pdf?v=20",
+  "thumb": "scores/thumb/020.jpg?v=20"
  },
  {
   "no": 21,
@@ -693,9 +693,9 @@ window.PIECES = [
    "엇박"
   ],
   "mod": false,
-  "image": "scores/021.png?v=19",
-  "pdf": "scores/021.pdf?v=19",
-  "thumb": "scores/thumb/021.jpg?v=19"
+  "image": "scores/021.png?v=20",
+  "pdf": "scores/021.pdf?v=20",
+  "thumb": "scores/thumb/021.jpg?v=20"
  },
  {
   "no": 22,
@@ -726,9 +726,9 @@ window.PIECES = [
    "엇박"
   ],
   "mod": false,
-  "image": "scores/022.png?v=19",
-  "pdf": "scores/022.pdf?v=19",
-  "thumb": "scores/thumb/022.jpg?v=19"
+  "image": "scores/022.png?v=20",
+  "pdf": "scores/022.pdf?v=20",
+  "thumb": "scores/thumb/022.jpg?v=20"
  },
  {
   "no": 23,
@@ -760,9 +760,9 @@ window.PIECES = [
    "쉼표"
   ],
   "mod": false,
-  "image": "scores/023.png?v=19",
-  "pdf": "scores/023.pdf?v=19",
-  "thumb": "scores/thumb/023.jpg?v=19"
+  "image": "scores/023.png?v=20",
+  "pdf": "scores/023.pdf?v=20",
+  "thumb": "scores/thumb/023.jpg?v=20"
  },
  {
   "no": 24,
@@ -793,9 +793,9 @@ window.PIECES = [
    "꾸밈음"
   ],
   "mod": false,
-  "image": "scores/024.png?v=19",
-  "pdf": "scores/024.pdf?v=19",
-  "thumb": "scores/thumb/024.jpg?v=19"
+  "image": "scores/024.png?v=20",
+  "pdf": "scores/024.pdf?v=20",
+  "thumb": "scores/thumb/024.jpg?v=20"
  },
  {
   "no": 25,
@@ -826,9 +826,9 @@ window.PIECES = [
    "8분음표"
   ],
   "mod": false,
-  "image": "scores/025.png?v=19",
-  "pdf": "scores/025.pdf?v=19",
-  "thumb": "scores/thumb/025.jpg?v=19"
+  "image": "scores/025.png?v=20",
+  "pdf": "scores/025.pdf?v=20",
+  "thumb": "scores/thumb/025.jpg?v=20"
  },
  {
   "no": 26,
@@ -859,9 +859,9 @@ window.PIECES = [
    "모르덴트"
   ],
   "mod": false,
-  "image": "scores/026.png?v=19",
-  "pdf": "scores/026.pdf?v=19",
-  "thumb": "scores/thumb/026.jpg?v=19"
+  "image": "scores/026.png?v=20",
+  "pdf": "scores/026.pdf?v=20",
+  "thumb": "scores/thumb/026.jpg?v=20"
  },
  {
   "no": 27,
@@ -893,9 +893,9 @@ window.PIECES = [
    "모르덴트"
   ],
   "mod": false,
-  "image": "scores/027.png?v=19",
-  "pdf": "scores/027.pdf?v=19",
-  "thumb": "scores/thumb/027.jpg?v=19"
+  "image": "scores/027.png?v=20",
+  "pdf": "scores/027.pdf?v=20",
+  "thumb": "scores/thumb/027.jpg?v=20"
  },
  {
   "no": 28,
@@ -926,9 +926,9 @@ window.PIECES = [
    "8분음표"
   ],
   "mod": false,
-  "image": "scores/028.png?v=19",
-  "pdf": "scores/028.pdf?v=19",
-  "thumb": "scores/thumb/028.jpg?v=19"
+  "image": "scores/028.png?v=20",
+  "pdf": "scores/028.pdf?v=20",
+  "thumb": "scores/thumb/028.jpg?v=20"
  },
  {
   "no": 29,
@@ -960,9 +960,9 @@ window.PIECES = [
    "8분음표"
   ],
   "mod": false,
-  "image": "scores/029.png?v=19",
-  "pdf": "scores/029.pdf?v=19",
-  "thumb": "scores/thumb/029.jpg?v=19"
+  "image": "scores/029.png?v=20",
+  "pdf": "scores/029.pdf?v=20",
+  "thumb": "scores/thumb/029.jpg?v=20"
  },
  {
   "no": 30,
@@ -994,9 +994,9 @@ window.PIECES = [
    "모르덴트"
   ],
   "mod": false,
-  "image": "scores/030.png?v=19",
-  "pdf": "scores/030.pdf?v=19",
-  "thumb": "scores/thumb/030.jpg?v=19"
+  "image": "scores/030.png?v=20",
+  "pdf": "scores/030.pdf?v=20",
+  "thumb": "scores/thumb/030.jpg?v=20"
  },
  {
   "no": 31,
@@ -1028,9 +1028,9 @@ window.PIECES = [
    "꾸밈음"
   ],
   "mod": false,
-  "image": "scores/031.png?v=19",
-  "pdf": "scores/031.pdf?v=19",
-  "thumb": "scores/thumb/031.jpg?v=19"
+  "image": "scores/031.png?v=20",
+  "pdf": "scores/031.pdf?v=20",
+  "thumb": "scores/thumb/031.jpg?v=20"
  },
  {
   "no": 32,
@@ -1062,9 +1062,9 @@ window.PIECES = [
    "모르덴트"
   ],
   "mod": false,
-  "image": "scores/032.png?v=19",
-  "pdf": "scores/032.pdf?v=19",
-  "thumb": "scores/thumb/032.jpg?v=19"
+  "image": "scores/032.png?v=20",
+  "pdf": "scores/032.pdf?v=20",
+  "thumb": "scores/thumb/032.jpg?v=20"
  },
  {
   "no": 33,
@@ -1095,9 +1095,9 @@ window.PIECES = [
    "모르덴트"
   ],
   "mod": false,
-  "image": "scores/033.png?v=19",
-  "pdf": "scores/033.pdf?v=19",
-  "thumb": "scores/thumb/033.jpg?v=19"
+  "image": "scores/033.png?v=20",
+  "pdf": "scores/033.pdf?v=20",
+  "thumb": "scores/thumb/033.jpg?v=20"
  },
  {
   "no": 34,
@@ -1129,9 +1129,9 @@ window.PIECES = [
    "쉼표"
   ],
   "mod": false,
-  "image": "scores/034.png?v=19",
-  "pdf": "scores/034.pdf?v=19",
-  "thumb": "scores/thumb/034.jpg?v=19"
+  "image": "scores/034.png?v=20",
+  "pdf": "scores/034.pdf?v=20",
+  "thumb": "scores/thumb/034.jpg?v=20"
  },
  {
   "no": 35,
@@ -1162,9 +1162,9 @@ window.PIECES = [
    "B♭ 조표"
   ],
   "mod": false,
-  "image": "scores/035.png?v=19",
-  "pdf": "scores/035.pdf?v=19",
-  "thumb": "scores/thumb/035.jpg?v=19"
+  "image": "scores/035.png?v=20",
+  "pdf": "scores/035.pdf?v=20",
+  "thumb": "scores/thumb/035.jpg?v=20"
  },
  {
   "no": 36,
@@ -1713,7 +1713,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 4회 · 3연음 9음 · 장식음 33음 · 모르덴트 17 · 5도↑ 도약 15%",
   "tags": [
    "4/4·3/4",
    "3연음"
@@ -1749,7 +1749,7 @@ window.PIECES = [
    8
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 6음 · 장식음 38음 · 모르덴트 8 · 5도↑ 도약 18%",
   "tags": [
    "3/4→6/8→3/4",
    "당김음"
@@ -1790,7 +1790,7 @@ window.PIECES = [
    6
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 4회 · 3연음 6음 · 장식음 27음 · 모르덴트 19 · 5도↑ 도약 17%",
   "tags": [
    "4/4→12/8→4/4",
    "조바꿈 E♭↔A♭"
@@ -1826,7 +1826,7 @@ window.PIECES = [
    8
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 28음 · 모르덴트 8 · 5도↑ 도약 15%",
   "tags": [
    "6/8→9/8→6/8",
    "9/8"
@@ -1862,7 +1862,7 @@ window.PIECES = [
    8
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 9음 · 장식음 29음 · 모르덴트 5 · 5도↑ 도약 19%",
   "tags": [
    "2/4→4/4→2/4",
    "리듬 확장"
@@ -1901,7 +1901,7 @@ window.PIECES = [
    8
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 4회 · 3연음 6음 · 장식음 38음 · 모르덴트 8 · 5도↑ 도약 18%",
   "tags": [
    "3/4·2/4",
    "리듬 대비"
@@ -1937,7 +1937,7 @@ window.PIECES = [
    6
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 6음 · 장식음 37음 · 모르덴트 13 · 5도↑ 도약 15%",
   "tags": [
    "4/4→9/8→4/4",
    "조바꿈 B♭↔E♭"
@@ -1975,7 +1975,7 @@ window.PIECES = [
    5
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 4회 · 장식음 19음 · 모르덴트 12 · 5도↑ 도약 15%",
   "tags": [
    "12/8·6/8",
    "셋잇단"
@@ -2014,7 +2014,7 @@ window.PIECES = [
    6
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 4회 · 장식음 34음 · 모르덴트 8 · 5도↑ 도약 21%",
   "tags": [
    "4/4·3/4·2/4",
    "박자 여행"
@@ -2050,7 +2050,7 @@ window.PIECES = [
    6
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 22음 · 모르덴트 10 · 5도↑ 도약 21%",
   "tags": [
    "9/8→6/8→9/8",
    "조바꿈 D♭↔A♭",
@@ -2088,15 +2088,15 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 6음 · 장식음 30음 · 모르덴트 16 · 5도↑ 도약 13%",
   "tags": [
    "3/4→6/8",
    "도약"
   ],
   "mod": false,
-  "image": "scores/061.png?v=19",
-  "pdf": "scores/061.pdf?v=19",
-  "thumb": "scores/thumb/061.jpg?v=19"
+  "image": "scores/061.png?v=20",
+  "pdf": "scores/061.pdf?v=20",
+  "thumb": "scores/thumb/061.jpg?v=20"
  },
  {
   "no": 62,
@@ -2123,15 +2123,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 1회 · 3연음 6음 · 장식음 46음 · 모르덴트 7",
   "tags": [
    "3/4·4/4",
    "쉼표"
   ],
   "mod": false,
-  "image": "scores/062.png?v=19",
-  "pdf": "scores/062.pdf?v=19",
-  "thumb": "scores/thumb/062.jpg?v=19"
+  "image": "scores/062.png?v=20",
+  "pdf": "scores/062.pdf?v=20",
+  "thumb": "scores/thumb/062.jpg?v=20"
  },
  {
   "no": 63,
@@ -2160,14 +2160,14 @@ window.PIECES = [
    8
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 35음 · 모르덴트 4 · 5도↑ 도약 19%",
   "tags": [
    "6/8·3/4"
   ],
   "mod": false,
-  "image": "scores/063.png?v=19",
-  "pdf": "scores/063.pdf?v=19",
-  "thumb": "scores/thumb/063.jpg?v=19"
+  "image": "scores/063.png?v=20",
+  "pdf": "scores/063.pdf?v=20",
+  "thumb": "scores/thumb/063.jpg?v=20"
  },
  {
   "no": 64,
@@ -2196,14 +2196,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 9음 · 장식음 36음 · 모르덴트 17 · 5도↑ 도약 16%",
   "tags": [
    "2/4·4/4"
   ],
   "mod": false,
-  "image": "scores/064.png?v=19",
-  "pdf": "scores/064.pdf?v=19",
-  "thumb": "scores/thumb/064.jpg?v=19"
+  "image": "scores/064.png?v=20",
+  "pdf": "scores/064.pdf?v=20",
+  "thumb": "scores/thumb/064.jpg?v=20"
  },
  {
   "no": 65,
@@ -2232,14 +2232,14 @@ window.PIECES = [
    6
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 25음 · 모르덴트 8 · 5도↑ 도약 16%",
   "tags": [
    "9/8·6/8"
   ],
   "mod": false,
-  "image": "scores/065.png?v=19",
-  "pdf": "scores/065.pdf?v=19",
-  "thumb": "scores/thumb/065.jpg?v=19"
+  "image": "scores/065.png?v=20",
+  "pdf": "scores/065.pdf?v=20",
+  "thumb": "scores/thumb/065.jpg?v=20"
  },
  {
   "no": 66,
@@ -2268,15 +2268,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 6음 · 장식음 55음 · 모르덴트 17",
   "tags": [
    "4/4·9/8",
    "조바꿈 B♭↔E♭"
   ],
   "mod": true,
-  "image": "scores/066.png?v=19",
-  "pdf": "scores/066.pdf?v=19",
-  "thumb": "scores/thumb/066.jpg?v=19"
+  "image": "scores/066.png?v=20",
+  "pdf": "scores/066.pdf?v=20",
+  "thumb": "scores/thumb/066.jpg?v=20"
  },
  {
   "no": 67,
@@ -2303,14 +2303,14 @@ window.PIECES = [
    5
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 1회 · 장식음 24음 · 모르덴트 4 · 5도↑ 도약 14%",
   "tags": [
    "12/8·6/8"
   ],
   "mod": false,
-  "image": "scores/067.png?v=19",
-  "pdf": "scores/067.pdf?v=19",
-  "thumb": "scores/thumb/067.jpg?v=19"
+  "image": "scores/067.png?v=20",
+  "pdf": "scores/067.pdf?v=20",
+  "thumb": "scores/thumb/067.jpg?v=20"
  },
  {
   "no": 68,
@@ -2339,14 +2339,14 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 6음 · 장식음 38음 · 모르덴트 19 · 5도↑ 도약 22%",
   "tags": [
    "4/4→3/4"
   ],
   "mod": false,
-  "image": "scores/068.png?v=19",
-  "pdf": "scores/068.pdf?v=19",
-  "thumb": "scores/thumb/068.jpg?v=19"
+  "image": "scores/068.png?v=20",
+  "pdf": "scores/068.pdf?v=20",
+  "thumb": "scores/thumb/068.jpg?v=20"
  },
  {
   "no": 69,
@@ -2375,14 +2375,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 28음 · 모르덴트 5 · 5도↑ 도약 13%",
   "tags": [
    "6/8↔9/8"
   ],
   "mod": false,
-  "image": "scores/069.png?v=19",
-  "pdf": "scores/069.pdf?v=19",
-  "thumb": "scores/thumb/069.jpg?v=19"
+  "image": "scores/069.png?v=20",
+  "pdf": "scores/069.pdf?v=20",
+  "thumb": "scores/thumb/069.jpg?v=20"
  },
  {
   "no": 70,
@@ -2411,14 +2411,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 42음 · 모르덴트 13 · 5도↑ 도약 12%",
   "tags": [
    "3/4↔6/8"
   ],
   "mod": false,
-  "image": "scores/070.png?v=19",
-  "pdf": "scores/070.pdf?v=19",
-  "thumb": "scores/thumb/070.jpg?v=19"
+  "image": "scores/070.png?v=20",
+  "pdf": "scores/070.pdf?v=20",
+  "thumb": "scores/thumb/070.jpg?v=20"
  },
  {
   "no": 71,
@@ -2447,15 +2447,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 9음 · 장식음 34음 · 모르덴트 11 · 5도↑ 도약 15%",
   "tags": [
    "4/4·2/4",
    "16분"
   ],
   "mod": false,
-  "image": "scores/071.png?v=19",
-  "pdf": "scores/071.pdf?v=19",
-  "thumb": "scores/thumb/071.jpg?v=19"
+  "image": "scores/071.png?v=20",
+  "pdf": "scores/071.pdf?v=20",
+  "thumb": "scores/thumb/071.jpg?v=20"
  },
  {
   "no": 72,
@@ -2484,14 +2484,14 @@ window.PIECES = [
    5
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 27음 · 모르덴트 12 · 5도↑ 도약 16%",
   "tags": [
    "12/8·6/8"
   ],
   "mod": false,
-  "image": "scores/072.png?v=19",
-  "pdf": "scores/072.pdf?v=19",
-  "thumb": "scores/thumb/072.jpg?v=19"
+  "image": "scores/072.png?v=20",
+  "pdf": "scores/072.pdf?v=20",
+  "thumb": "scores/thumb/072.jpg?v=20"
  },
  {
   "no": 73,
@@ -2518,14 +2518,14 @@ window.PIECES = [
    6
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 1회 · 장식음 40음 · 모르덴트 6 · 5도↑ 도약 17%",
   "tags": [
    "9/8→4/4"
   ],
   "mod": false,
-  "image": "scores/073.png?v=19",
-  "pdf": "scores/073.pdf?v=19",
-  "thumb": "scores/thumb/073.jpg?v=19"
+  "image": "scores/073.png?v=20",
+  "pdf": "scores/073.pdf?v=20",
+  "thumb": "scores/thumb/073.jpg?v=20"
  },
  {
   "no": 74,
@@ -2554,15 +2554,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 33음 · 모르덴트 18 · 5도↑ 도약 15%",
   "tags": [
    "4/4·3/4",
    "조바꿈 E♭↔A♭"
   ],
   "mod": true,
-  "image": "scores/074.png?v=19",
-  "pdf": "scores/074.pdf?v=19",
-  "thumb": "scores/thumb/074.jpg?v=19"
+  "image": "scores/074.png?v=20",
+  "pdf": "scores/074.pdf?v=20",
+  "thumb": "scores/thumb/074.jpg?v=20"
  },
  {
   "no": 75,
@@ -2591,15 +2591,15 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 9음 · 장식음 33음 · 모르덴트 13 · 5도↑ 도약 15%",
   "tags": [
    "3/4·2/4",
    "D♭"
   ],
   "mod": false,
-  "image": "scores/075.png?v=19",
-  "pdf": "scores/075.pdf?v=19",
-  "thumb": "scores/thumb/075.jpg?v=19"
+  "image": "scores/075.png?v=20",
+  "pdf": "scores/075.pdf?v=20",
+  "thumb": "scores/thumb/075.jpg?v=20"
  },
  {
   "no": 76,
@@ -2628,14 +2628,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 18음 · 모르덴트 11 · 5도↑ 도약 15%",
   "tags": [
    "2/4→4/4"
   ],
   "mod": false,
-  "image": "scores/076.png?v=19",
-  "pdf": "scores/076.pdf?v=19",
-  "thumb": "scores/thumb/076.jpg?v=19"
+  "image": "scores/076.png?v=20",
+  "pdf": "scores/076.pdf?v=20",
+  "thumb": "scores/thumb/076.jpg?v=20"
  },
  {
   "no": 77,
@@ -2664,15 +2664,15 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 40음 · 모르덴트 10 · 5도↑ 도약 21%",
   "tags": [
    "6/8·3/4",
    "점8분+16분"
   ],
   "mod": false,
-  "image": "scores/077.png?v=19",
-  "pdf": "scores/077.pdf?v=19",
-  "thumb": "scores/thumb/077.jpg?v=19"
+  "image": "scores/077.png?v=20",
+  "pdf": "scores/077.pdf?v=20",
+  "thumb": "scores/thumb/077.jpg?v=20"
  },
  {
   "no": 78,
@@ -2701,14 +2701,14 @@ window.PIECES = [
    6
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 23음 · 모르덴트 15 · 5도↑ 도약 17%",
   "tags": [
    "9/8·6/8"
   ],
   "mod": false,
-  "image": "scores/078.png?v=19",
-  "pdf": "scores/078.pdf?v=19",
-  "thumb": "scores/thumb/078.jpg?v=19"
+  "image": "scores/078.png?v=20",
+  "pdf": "scores/078.pdf?v=20",
+  "thumb": "scores/thumb/078.jpg?v=20"
  },
  {
   "no": 79,
@@ -2737,15 +2737,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 38음 · 모르덴트 13",
   "tags": [
    "4/4·2/4",
    "조바꿈 E♭↔B♭"
   ],
   "mod": true,
-  "image": "scores/079.png?v=19",
-  "pdf": "scores/079.pdf?v=19",
-  "thumb": "scores/thumb/079.jpg?v=19"
+  "image": "scores/079.png?v=20",
+  "pdf": "scores/079.pdf?v=20",
+  "thumb": "scores/thumb/079.jpg?v=20"
  },
  {
   "no": 80,
@@ -2774,14 +2774,14 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 6음 · 장식음 34음 · 모르덴트 15 · 5도↑ 도약 14%",
   "tags": [
    "4/4·3/4"
   ],
   "mod": false,
-  "image": "scores/080.png?v=19",
-  "pdf": "scores/080.pdf?v=19",
-  "thumb": "scores/thumb/080.jpg?v=19"
+  "image": "scores/080.png?v=20",
+  "pdf": "scores/080.pdf?v=20",
+  "thumb": "scores/thumb/080.jpg?v=20"
  },
  {
   "no": 81,
@@ -2810,15 +2810,15 @@ window.PIECES = [
    5
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 22음 · 모르덴트 12 · 5도↑ 도약 19%",
   "tags": [
    "12/8·6/8",
    "조바꿈 A♭↔D♭"
   ],
   "mod": true,
-  "image": "scores/081.png?v=19",
-  "pdf": "scores/081.pdf?v=19",
-  "thumb": "scores/thumb/081.jpg?v=19"
+  "image": "scores/081.png?v=20",
+  "pdf": "scores/081.pdf?v=20",
+  "thumb": "scores/thumb/081.jpg?v=20"
  },
  {
   "no": 82,
@@ -2847,15 +2847,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 6음 · 장식음 28음 · 모르덴트 11 · 5도↑ 도약 17%",
   "tags": [
    "4/4·3/4",
    "16분"
   ],
   "mod": false,
-  "image": "scores/082.png?v=19",
-  "pdf": "scores/082.pdf?v=19",
-  "thumb": "scores/thumb/082.jpg?v=19"
+  "image": "scores/082.png?v=20",
+  "pdf": "scores/082.pdf?v=20",
+  "thumb": "scores/thumb/082.jpg?v=20"
  },
  {
   "no": 83,
@@ -2884,15 +2884,15 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 31음 · 모르덴트 10 · 5도↑ 도약 19%",
   "tags": [
    "6/8·2/4",
    "B♭"
   ],
   "mod": false,
-  "image": "scores/083.png?v=19",
-  "pdf": "scores/083.pdf?v=19",
-  "thumb": "scores/thumb/083.jpg?v=19"
+  "image": "scores/083.png?v=20",
+  "pdf": "scores/083.pdf?v=20",
+  "thumb": "scores/thumb/083.jpg?v=20"
  },
  {
   "no": 84,
@@ -2921,15 +2921,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 27음 · 모르덴트 12 · 5도↑ 도약 17%",
   "tags": [
    "9/8·6/8",
    "조바꿈 A♭↔E♭"
   ],
   "mod": true,
-  "image": "scores/084.png?v=19",
-  "pdf": "scores/084.pdf?v=19",
-  "thumb": "scores/thumb/084.jpg?v=19"
+  "image": "scores/084.png?v=20",
+  "pdf": "scores/084.pdf?v=20",
+  "thumb": "scores/thumb/084.jpg?v=20"
  },
  {
   "no": 85,
@@ -2956,14 +2956,14 @@ window.PIECES = [
    8
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 1회 · 3연음 6음 · 장식음 25음 · 모르덴트 9 · 5도↑ 도약 17%",
   "tags": [
    "3/4·2/4"
   ],
   "mod": false,
-  "image": "scores/085.png?v=19",
-  "pdf": "scores/085.pdf?v=19",
-  "thumb": "scores/thumb/085.jpg?v=19"
+  "image": "scores/085.png?v=20",
+  "pdf": "scores/085.pdf?v=20",
+  "thumb": "scores/thumb/085.jpg?v=20"
  },
  {
   "no": 86,
@@ -2992,15 +2992,15 @@ window.PIECES = [
    5
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 18음 · 모르덴트 8 · 5도↑ 도약 19%",
   "tags": [
    "12/8·6/8",
    "D♭"
   ],
   "mod": false,
-  "image": "scores/086.png?v=19",
-  "pdf": "scores/086.pdf?v=19",
-  "thumb": "scores/thumb/086.jpg?v=19"
+  "image": "scores/086.png?v=20",
+  "pdf": "scores/086.pdf?v=20",
+  "thumb": "scores/thumb/086.jpg?v=20"
  },
  {
   "no": 87,
@@ -3031,14 +3031,14 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 28음 · 모르덴트 14 · 5도↑ 도약 20%",
   "tags": [
    "4/4↔12/8"
   ],
   "mod": false,
-  "image": "scores/087.png?v=19",
-  "pdf": "scores/087.pdf?v=19",
-  "thumb": "scores/thumb/087.jpg?v=19"
+  "image": "scores/087.png?v=20",
+  "pdf": "scores/087.pdf?v=20",
+  "thumb": "scores/thumb/087.jpg?v=20"
  },
  {
   "no": 88,
@@ -3069,15 +3069,15 @@ window.PIECES = [
    7
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 6음 · 장식음 26음 · 모르덴트 7 · 5도↑ 도약 15%",
   "tags": [
    "4/4·6/8",
    "조바꿈 A♭↔B♭"
   ],
   "mod": true,
-  "image": "scores/088.png?v=19",
-  "pdf": "scores/088.pdf?v=19",
-  "thumb": "scores/thumb/088.jpg?v=19"
+  "image": "scores/088.png?v=20",
+  "pdf": "scores/088.pdf?v=20",
+  "thumb": "scores/thumb/088.jpg?v=20"
  },
  {
   "no": 89,
@@ -3106,14 +3106,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 20음 · 모르덴트 6 · 5도↑ 도약 20%",
   "tags": [
    "6/8·9/8"
   ],
   "mod": false,
-  "image": "scores/089.png?v=19",
-  "pdf": "scores/089.pdf?v=19",
-  "thumb": "scores/thumb/089.jpg?v=19"
+  "image": "scores/089.png?v=20",
+  "pdf": "scores/089.pdf?v=20",
+  "thumb": "scores/thumb/089.jpg?v=20"
  },
  {
   "no": 90,
@@ -3144,15 +3144,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 3음 · 장식음 31음 · 모르덴트 9 · 5도↑ 도약 18%",
   "tags": [
    "2/4·4/4",
    "빠른 템포"
   ],
   "mod": false,
-  "image": "scores/090.png?v=19",
-  "pdf": "scores/090.pdf?v=19",
-  "thumb": "scores/thumb/090.jpg?v=19"
+  "image": "scores/090.png?v=20",
+  "pdf": "scores/090.pdf?v=20",
+  "thumb": "scores/thumb/090.jpg?v=20"
  },
  {
   "no": 91,
@@ -3183,15 +3183,15 @@ window.PIECES = [
    5
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 26음 · 모르덴트 8 · 5도↑ 도약 18%",
   "tags": [
    "12/8·5/8·6/8",
    "도약"
   ],
   "mod": false,
-  "image": "scores/091.png?v=19",
-  "pdf": "scores/091.pdf?v=19",
-  "thumb": "scores/thumb/091.jpg?v=19"
+  "image": "scores/091.png?v=20",
+  "pdf": "scores/091.pdf?v=20",
+  "thumb": "scores/thumb/091.jpg?v=20"
  },
  {
   "no": 92,
@@ -3220,16 +3220,16 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 6음 · 장식음 34음 · 모르덴트 8 · 5도↑ 도약 20%",
   "tags": [
    "4/4·2/4",
    "16분",
    "빠른 템포"
   ],
   "mod": false,
-  "image": "scores/092.png?v=19",
-  "pdf": "scores/092.pdf?v=19",
-  "thumb": "scores/thumb/092.jpg?v=19"
+  "image": "scores/092.png?v=20",
+  "pdf": "scores/092.pdf?v=20",
+  "thumb": "scores/thumb/092.jpg?v=20"
  },
  {
   "no": 93,
@@ -3258,15 +3258,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 20음 · 모르덴트 7 · 5도↑ 도약 18%",
   "tags": [
    "9/8·6/8",
    "조바꿈 B♭↔E♭"
   ],
   "mod": true,
-  "image": "scores/093.png?v=19",
-  "pdf": "scores/093.pdf?v=19",
-  "thumb": "scores/thumb/093.jpg?v=19"
+  "image": "scores/093.png?v=20",
+  "pdf": "scores/093.pdf?v=20",
+  "thumb": "scores/thumb/093.jpg?v=20"
  },
  {
   "no": 94,
@@ -3293,15 +3293,15 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 1회 · 3연음 6음 · 장식음 32음 · 모르덴트 10 · 5도↑ 도약 20%",
   "tags": [
    "3/4·2/4",
    "D♭"
   ],
   "mod": false,
-  "image": "scores/094.png?v=19",
-  "pdf": "scores/094.pdf?v=19",
-  "thumb": "scores/thumb/094.jpg?v=19"
+  "image": "scores/094.png?v=20",
+  "pdf": "scores/094.pdf?v=20",
+  "thumb": "scores/thumb/094.jpg?v=20"
  },
  {
   "no": 95,
@@ -3330,15 +3330,15 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 30음 · 모르덴트 12 · 5도↑ 도약 18%",
   "tags": [
    "6/8·5/8",
    "조바꿈 E♭↔A♭"
   ],
   "mod": true,
-  "image": "scores/095.png?v=19",
-  "pdf": "scores/095.pdf?v=19",
-  "thumb": "scores/thumb/095.jpg?v=19"
+  "image": "scores/095.png?v=20",
+  "pdf": "scores/095.pdf?v=20",
+  "thumb": "scores/thumb/095.jpg?v=20"
  },
  {
   "no": 96,
@@ -3367,14 +3367,14 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 6음 · 장식음 40음 · 모르덴트 16 · 5도↑ 도약 17%",
   "tags": [
    "4/4·3/4"
   ],
   "mod": false,
-  "image": "scores/096.png?v=19",
-  "pdf": "scores/096.pdf?v=19",
-  "thumb": "scores/thumb/096.jpg?v=19"
+  "image": "scores/096.png?v=20",
+  "pdf": "scores/096.pdf?v=20",
+  "thumb": "scores/thumb/096.jpg?v=20"
  },
  {
   "no": 97,
@@ -3403,14 +3403,14 @@ window.PIECES = [
    5
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 24음 · 모르덴트 9 · 5도↑ 도약 15%",
   "tags": [
    "9/8·12/8"
   ],
   "mod": false,
-  "image": "scores/097.png?v=19",
-  "pdf": "scores/097.pdf?v=19",
-  "thumb": "scores/thumb/097.jpg?v=19"
+  "image": "scores/097.png?v=20",
+  "pdf": "scores/097.pdf?v=20",
+  "thumb": "scores/thumb/097.jpg?v=20"
  },
  {
   "no": 98,
@@ -3439,15 +3439,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 12음 · 장식음 40음 · 모르덴트 5 · 5도↑ 도약 14%",
   "tags": [
    "4/4·3/4",
    "조바꿈 B♭↔E♭"
   ],
   "mod": true,
-  "image": "scores/098.png?v=19",
-  "pdf": "scores/098.pdf?v=19",
-  "thumb": "scores/thumb/098.jpg?v=19"
+  "image": "scores/098.png?v=20",
+  "pdf": "scores/098.pdf?v=20",
+  "thumb": "scores/thumb/098.jpg?v=20"
  },
  {
   "no": 99,
@@ -3476,14 +3476,14 @@ window.PIECES = [
    7
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 27음 · 모르덴트 10 · 5도↑ 도약 18%",
   "tags": [
    "12/8·9/8·6/8"
   ],
   "mod": false,
-  "image": "scores/099.png?v=19",
-  "pdf": "scores/099.pdf?v=19",
-  "thumb": "scores/thumb/099.jpg?v=19"
+  "image": "scores/099.png?v=20",
+  "pdf": "scores/099.pdf?v=20",
+  "thumb": "scores/thumb/099.jpg?v=20"
  },
  {
   "no": 100,
@@ -3512,15 +3512,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 6음 · 장식음 34음 · 모르덴트 10 · 5도↑ 도약 19%",
   "tags": [
    "4/4·6/8",
    "빠른 템포"
   ],
   "mod": false,
-  "image": "scores/100.png?v=19",
-  "pdf": "scores/100.pdf?v=19",
-  "thumb": "scores/thumb/100.jpg?v=19"
+  "image": "scores/100.png?v=20",
+  "pdf": "scores/100.pdf?v=20",
+  "thumb": "scores/thumb/100.jpg?v=20"
  },
  {
   "no": 101,
@@ -3549,14 +3549,14 @@ window.PIECES = [
    8
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 33음 · 모르덴트 12 · 5도↑ 도약 16%",
   "tags": [
    "5/8·3/4"
   ],
   "mod": false,
-  "image": "scores/101.png?v=19",
-  "pdf": "scores/101.pdf?v=19",
-  "thumb": "scores/thumb/101.jpg?v=19"
+  "image": "scores/101.png?v=20",
+  "pdf": "scores/101.pdf?v=20",
+  "thumb": "scores/thumb/101.jpg?v=20"
  },
  {
   "no": 102,
@@ -3585,14 +3585,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 28음 · 모르덴트 8 · 5도↑ 도약 17%",
   "tags": [
    "7/8·4/4"
   ],
   "mod": false,
-  "image": "scores/102.png?v=19",
-  "pdf": "scores/102.pdf?v=19",
-  "thumb": "scores/thumb/102.jpg?v=19"
+  "image": "scores/102.png?v=20",
+  "pdf": "scores/102.pdf?v=20",
+  "thumb": "scores/thumb/102.jpg?v=20"
  },
  {
   "no": 103,
@@ -3621,14 +3621,14 @@ window.PIECES = [
    8
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 27음 · 모르덴트 5 · 5도↑ 도약 17%",
   "tags": [
    "5/8·3/4"
   ],
   "mod": false,
-  "image": "scores/103.png?v=19",
-  "pdf": "scores/103.pdf?v=19",
-  "thumb": "scores/thumb/103.jpg?v=19"
+  "image": "scores/103.png?v=20",
+  "pdf": "scores/103.pdf?v=20",
+  "thumb": "scores/thumb/103.jpg?v=20"
  },
  {
   "no": 104,
@@ -3657,14 +3657,14 @@ window.PIECES = [
    5
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 28음 · 모르덴트 11 · 5도↑ 도약 14%",
   "tags": [
    "9/8·12/8"
   ],
   "mod": false,
-  "image": "scores/104.png?v=19",
-  "pdf": "scores/104.pdf?v=19",
-  "thumb": "scores/thumb/104.jpg?v=19"
+  "image": "scores/104.png?v=20",
+  "pdf": "scores/104.pdf?v=20",
+  "thumb": "scores/thumb/104.jpg?v=20"
  },
  {
   "no": 105,
@@ -3693,15 +3693,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 29음 · 모르덴트 13 · 5도↑ 도약 16%",
   "tags": [
    "4/4·6/8",
    "조바꿈 D♭↔A♭"
   ],
   "mod": true,
-  "image": "scores/105.png?v=19",
-  "pdf": "scores/105.pdf?v=19",
-  "thumb": "scores/thumb/105.jpg?v=19"
+  "image": "scores/105.png?v=20",
+  "pdf": "scores/105.pdf?v=20",
+  "thumb": "scores/thumb/105.jpg?v=20"
  },
  {
   "no": 106,
@@ -3730,14 +3730,14 @@ window.PIECES = [
    8
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 21음 · 모르덴트 6 · 5도↑ 도약 20%",
   "tags": [
    "6/8·9/8"
   ],
   "mod": false,
-  "image": "scores/106.png?v=19",
-  "pdf": "scores/106.pdf?v=19",
-  "thumb": "scores/thumb/106.jpg?v=19"
+  "image": "scores/106.png?v=20",
+  "pdf": "scores/106.pdf?v=20",
+  "thumb": "scores/thumb/106.jpg?v=20"
  },
  {
   "no": 107,
@@ -3768,14 +3768,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 31음 · 모르덴트 9 · 5도↑ 도약 24%",
   "tags": [
    "5/8·7/8"
   ],
   "mod": false,
-  "image": "scores/107.png?v=19",
-  "pdf": "scores/107.pdf?v=19",
-  "thumb": "scores/thumb/107.jpg?v=19"
+  "image": "scores/107.png?v=20",
+  "pdf": "scores/107.pdf?v=20",
+  "thumb": "scores/thumb/107.jpg?v=20"
  },
  {
   "no": 108,
@@ -3806,14 +3806,14 @@ window.PIECES = [
    5
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 21음 · 모르덴트 4 · 5도↑ 도약 20%",
   "tags": [
    "12/8·6/8·5/8"
   ],
   "mod": false,
-  "image": "scores/108.png?v=19",
-  "pdf": "scores/108.pdf?v=19",
-  "thumb": "scores/thumb/108.jpg?v=19"
+  "image": "scores/108.png?v=20",
+  "pdf": "scores/108.pdf?v=20",
+  "thumb": "scores/thumb/108.jpg?v=20"
  },
  {
   "no": 109,
@@ -3842,15 +3842,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 9음 · 장식음 27음 · 모르덴트 7 · 5도↑ 도약 22%",
   "tags": [
    "4/4·3/4",
    "조바꿈 F↔B♭"
   ],
   "mod": true,
-  "image": "scores/109.png?v=19",
-  "pdf": "scores/109.pdf?v=19",
-  "thumb": "scores/thumb/109.jpg?v=19"
+  "image": "scores/109.png?v=20",
+  "pdf": "scores/109.pdf?v=20",
+  "thumb": "scores/thumb/109.jpg?v=20"
  },
  {
   "no": 110,
@@ -3879,14 +3879,14 @@ window.PIECES = [
    6
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 6음 · 장식음 30음 · 모르덴트 7 · 5도↑ 도약 15%",
   "tags": [
    "4/4·2/4·6/8"
   ],
   "mod": false,
-  "image": "scores/110.png?v=19",
-  "pdf": "scores/110.pdf?v=19",
-  "thumb": "scores/thumb/110.jpg?v=19"
+  "image": "scores/110.png?v=20",
+  "pdf": "scores/110.pdf?v=20",
+  "thumb": "scores/thumb/110.jpg?v=20"
  },
  {
   "no": 111,
@@ -3917,15 +3917,15 @@ window.PIECES = [
    5
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 28음 · 모르덴트 18 · 5도↑ 도약 21%",
   "tags": [
    "12/8·5/8·6/8",
    "조바꿈 E♭↔A♭"
   ],
   "mod": true,
-  "image": "scores/111.png?v=19",
-  "pdf": "scores/111.pdf?v=19",
-  "thumb": "scores/thumb/111.jpg?v=19"
+  "image": "scores/111.png?v=20",
+  "pdf": "scores/111.pdf?v=20",
+  "thumb": "scores/thumb/111.jpg?v=20"
  },
  {
   "no": 112,
@@ -3954,15 +3954,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 27음 · 모르덴트 10 · 5도↑ 도약 20%",
   "tags": [
    "3/4·2/4",
    "16분"
   ],
   "mod": false,
-  "image": "scores/112.png?v=19",
-  "pdf": "scores/112.pdf?v=19",
-  "thumb": "scores/thumb/112.jpg?v=19"
+  "image": "scores/112.png?v=20",
+  "pdf": "scores/112.pdf?v=20",
+  "thumb": "scores/thumb/112.jpg?v=20"
  },
  {
   "no": 113,
@@ -3993,14 +3993,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 29음 · 모르덴트 11 · 5도↑ 도약 20%",
   "tags": [
    "9/8·6/8"
   ],
   "mod": false,
-  "image": "scores/113.png?v=19",
-  "pdf": "scores/113.pdf?v=19",
-  "thumb": "scores/thumb/113.jpg?v=19"
+  "image": "scores/113.png?v=20",
+  "pdf": "scores/113.pdf?v=20",
+  "thumb": "scores/thumb/113.jpg?v=20"
  },
  {
   "no": 114,
@@ -4029,15 +4029,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 6음 · 장식음 17음 · 모르덴트 18 · 5도↑ 도약 20%",
   "tags": [
    "4/4·3/4",
    "조바꿈 D♭↔A♭"
   ],
   "mod": true,
-  "image": "scores/114.png?v=19",
-  "pdf": "scores/114.pdf?v=19",
-  "thumb": "scores/thumb/114.jpg?v=19"
+  "image": "scores/114.png?v=20",
+  "pdf": "scores/114.pdf?v=20",
+  "thumb": "scores/thumb/114.jpg?v=20"
  },
  {
   "no": 115,
@@ -4068,14 +4068,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 21음 · 모르덴트 6 · 5도↑ 도약 17%",
   "tags": [
    "6/8·9/8·5/8"
   ],
   "mod": false,
-  "image": "scores/115.png?v=19",
-  "pdf": "scores/115.pdf?v=19",
-  "thumb": "scores/thumb/115.jpg?v=19"
+  "image": "scores/115.png?v=20",
+  "pdf": "scores/115.pdf?v=20",
+  "thumb": "scores/thumb/115.jpg?v=20"
  },
  {
   "no": 116,
@@ -4104,15 +4104,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 6음 · 장식음 25음 · 모르덴트 6 · 5도↑ 도약 15%",
   "tags": [
    "4/4·7/8",
    "셋잇단"
   ],
   "mod": false,
-  "image": "scores/116.png?v=19",
-  "pdf": "scores/116.pdf?v=19",
-  "thumb": "scores/thumb/116.jpg?v=19"
+  "image": "scores/116.png?v=20",
+  "pdf": "scores/116.pdf?v=20",
+  "thumb": "scores/thumb/116.jpg?v=20"
  },
  {
   "no": 117,
@@ -4141,15 +4141,15 @@ window.PIECES = [
    7
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 27음 · 모르덴트 9 · 5도↑ 도약 17%",
   "tags": [
    "7/8·3/4",
    "B♭"
   ],
   "mod": false,
-  "image": "scores/117.png?v=19",
-  "pdf": "scores/117.pdf?v=19",
-  "thumb": "scores/thumb/117.jpg?v=19"
+  "image": "scores/117.png?v=20",
+  "pdf": "scores/117.pdf?v=20",
+  "thumb": "scores/thumb/117.jpg?v=20"
  },
  {
   "no": 118,
@@ -4178,14 +4178,14 @@ window.PIECES = [
    5
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 30음 · 모르덴트 11 · 5도↑ 도약 21%",
   "tags": [
    "12/8·6/8"
   ],
   "mod": false,
-  "image": "scores/118.png?v=19",
-  "pdf": "scores/118.pdf?v=19",
-  "thumb": "scores/thumb/118.jpg?v=19"
+  "image": "scores/118.png?v=20",
+  "pdf": "scores/118.pdf?v=20",
+  "thumb": "scores/thumb/118.jpg?v=20"
  },
  {
   "no": 119,
@@ -4214,15 +4214,15 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 64음 · 모르덴트 8 · 5도↑ 도약 19%",
   "tags": [
    "2/4·4/4",
    "빠른 템포"
   ],
   "mod": false,
-  "image": "scores/119.png?v=19",
-  "pdf": "scores/119.pdf?v=19",
-  "thumb": "scores/thumb/119.jpg?v=19"
+  "image": "scores/119.png?v=20",
+  "pdf": "scores/119.pdf?v=20",
+  "thumb": "scores/thumb/119.jpg?v=20"
  },
  {
   "no": 120,
@@ -4251,14 +4251,14 @@ window.PIECES = [
    8
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 46음 · 모르덴트 5 · 5도↑ 도약 15%",
   "tags": [
    "4/4·3/4·6/8"
   ],
   "mod": false,
-  "image": "scores/120.png?v=19",
-  "pdf": "scores/120.pdf?v=19",
-  "thumb": "scores/thumb/120.jpg?v=19"
+  "image": "scores/120.png?v=20",
+  "pdf": "scores/120.pdf?v=20",
+  "thumb": "scores/thumb/120.jpg?v=20"
  },
  {
   "no": 121,
@@ -4287,14 +4287,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 38음 · 모르덴트 6 · 5도↑ 도약 18%",
   "tags": [
    "5/8·7/8"
   ],
   "mod": false,
-  "image": "scores/121.png?v=19",
-  "pdf": "scores/121.pdf?v=19",
-  "thumb": "scores/thumb/121.jpg?v=19"
+  "image": "scores/121.png?v=20",
+  "pdf": "scores/121.pdf?v=20",
+  "thumb": "scores/thumb/121.jpg?v=20"
  },
  {
   "no": 122,
@@ -4323,14 +4323,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 37음 · 모르덴트 10 · 5도↑ 도약 17%",
   "tags": [
    "7/8·4/4"
   ],
   "mod": false,
-  "image": "scores/122.png?v=19",
-  "pdf": "scores/122.pdf?v=19",
-  "thumb": "scores/thumb/122.jpg?v=19"
+  "image": "scores/122.png?v=20",
+  "pdf": "scores/122.pdf?v=20",
+  "thumb": "scores/thumb/122.jpg?v=20"
  },
  {
   "no": 123,
@@ -4359,15 +4359,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 33음 · 모르덴트 14 · 5도↑ 도약 20%",
   "tags": [
    "4/4·5/8",
    "조바꿈 B♭↔E♭"
   ],
   "mod": true,
-  "image": "scores/123.png?v=19",
-  "pdf": "scores/123.pdf?v=19",
-  "thumb": "scores/thumb/123.jpg?v=19"
+  "image": "scores/123.png?v=20",
+  "pdf": "scores/123.pdf?v=20",
+  "thumb": "scores/thumb/123.jpg?v=20"
  },
  {
   "no": 124,
@@ -4398,15 +4398,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 26음 · 모르덴트 8 · 5도↑ 도약 17%",
   "tags": [
    "12/8·5/8·6/8",
    "조바꿈 D♭↔A♭"
   ],
   "mod": true,
-  "image": "scores/124.png?v=19",
-  "pdf": "scores/124.pdf?v=19",
-  "thumb": "scores/thumb/124.jpg?v=19"
+  "image": "scores/124.png?v=20",
+  "pdf": "scores/124.pdf?v=20",
+  "thumb": "scores/thumb/124.jpg?v=20"
  },
  {
   "no": 125,
@@ -4437,14 +4437,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 6음 · 장식음 41음 · 모르덴트 7 · 5도↑ 도약 18%",
   "tags": [
    "5/8·7/8·3/4"
   ],
   "mod": false,
-  "image": "scores/125.png?v=19",
-  "pdf": "scores/125.pdf?v=19",
-  "thumb": "scores/thumb/125.jpg?v=19"
+  "image": "scores/125.png?v=20",
+  "pdf": "scores/125.pdf?v=20",
+  "thumb": "scores/thumb/125.jpg?v=20"
  },
  {
   "no": 126,
@@ -4473,15 +4473,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 26음 · 모르덴트 9 · 5도↑ 도약 17%",
   "tags": [
    "9/8·6/8",
    "조바꿈 A♭↔D♭"
   ],
   "mod": true,
-  "image": "scores/126.png?v=19",
-  "pdf": "scores/126.pdf?v=19",
-  "thumb": "scores/thumb/126.jpg?v=19"
+  "image": "scores/126.png?v=20",
+  "pdf": "scores/126.pdf?v=20",
+  "thumb": "scores/thumb/126.jpg?v=20"
  },
  {
   "no": 127,
@@ -4510,15 +4510,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 25음 · 모르덴트 19 · 5도↑ 도약 18%",
   "tags": [
    "4/4·2/4",
    "빠른 템포"
   ],
   "mod": false,
-  "image": "scores/127.png?v=19",
-  "pdf": "scores/127.pdf?v=19",
-  "thumb": "scores/thumb/127.jpg?v=19"
+  "image": "scores/127.png?v=20",
+  "pdf": "scores/127.pdf?v=20",
+  "thumb": "scores/thumb/127.jpg?v=20"
  },
  {
   "no": 128,
@@ -4549,14 +4549,14 @@ window.PIECES = [
    7
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 3음 · 장식음 33음 · 모르덴트 13 · 5도↑ 도약 17%",
   "tags": [
    "3/4·2/4·6/8"
   ],
   "mod": false,
-  "image": "scores/128.png?v=19",
-  "pdf": "scores/128.pdf?v=19",
-  "thumb": "scores/thumb/128.jpg?v=19"
+  "image": "scores/128.png?v=20",
+  "pdf": "scores/128.pdf?v=20",
+  "thumb": "scores/thumb/128.jpg?v=20"
  },
  {
   "no": 129,
@@ -4585,15 +4585,15 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 33음 · 모르덴트 10 · 5도↑ 도약 19%",
   "tags": [
    "6/8·9/8",
    "D♭"
   ],
   "mod": false,
-  "image": "scores/129.png?v=19",
-  "pdf": "scores/129.pdf?v=19",
-  "thumb": "scores/thumb/129.jpg?v=19"
+  "image": "scores/129.png?v=20",
+  "pdf": "scores/129.pdf?v=20",
+  "thumb": "scores/thumb/129.jpg?v=20"
  },
  {
   "no": 130,
@@ -4624,14 +4624,14 @@ window.PIECES = [
    5
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 23음 · 모르덴트 8 · 5도↑ 도약 17%",
   "tags": [
    "12/8·5/8·6/8"
   ],
   "mod": false,
-  "image": "scores/130.png?v=19",
-  "pdf": "scores/130.pdf?v=19",
-  "thumb": "scores/thumb/130.jpg?v=19"
+  "image": "scores/130.png?v=20",
+  "pdf": "scores/130.pdf?v=20",
+  "thumb": "scores/thumb/130.jpg?v=20"
  },
  {
   "no": 131,
@@ -4662,14 +4662,14 @@ window.PIECES = [
    7
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 3음 · 장식음 30음 · 모르덴트 9 · 5도↑ 도약 18%",
   "tags": [
    "7/8·5/8·3/4"
   ],
   "mod": false,
-  "image": "scores/131.png?v=19",
-  "pdf": "scores/131.pdf?v=19",
-  "thumb": "scores/thumb/131.jpg?v=19"
+  "image": "scores/131.png?v=20",
+  "pdf": "scores/131.pdf?v=20",
+  "thumb": "scores/thumb/131.jpg?v=20"
  },
  {
   "no": 132,
@@ -4700,15 +4700,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 3음 · 장식음 26음 · 모르덴트 8 · 5도↑ 도약 16%",
   "tags": [
    "5/8·4/4",
    "빠른 템포"
   ],
   "mod": false,
-  "image": "scores/132.png?v=19",
-  "pdf": "scores/132.pdf?v=19",
-  "thumb": "scores/thumb/132.jpg?v=19"
+  "image": "scores/132.png?v=20",
+  "pdf": "scores/132.pdf?v=20",
+  "thumb": "scores/thumb/132.jpg?v=20"
  },
  {
   "no": 133,
@@ -4739,15 +4739,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 6음 · 장식음 21음 · 모르덴트 7 · 5도↑ 도약 20%",
   "tags": [
    "4/4·2/4",
    "조바꿈 B♭↔D♭"
   ],
   "mod": true,
-  "image": "scores/133.png?v=19",
-  "pdf": "scores/133.pdf?v=19",
-  "thumb": "scores/thumb/133.jpg?v=19"
+  "image": "scores/133.png?v=20",
+  "pdf": "scores/133.pdf?v=20",
+  "thumb": "scores/thumb/133.jpg?v=20"
  },
  {
   "no": 134,
@@ -4778,14 +4778,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 36음 · 모르덴트 9 · 5도↑ 도약 15%",
   "tags": [
    "5/8·7/8·4/4"
   ],
   "mod": false,
-  "image": "scores/134.png?v=19",
-  "pdf": "scores/134.pdf?v=19",
-  "thumb": "scores/thumb/134.jpg?v=19"
+  "image": "scores/134.png?v=20",
+  "pdf": "scores/134.pdf?v=20",
+  "thumb": "scores/thumb/134.jpg?v=20"
  },
  {
   "no": 135,
@@ -4816,15 +4816,15 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 28음 · 모르덴트 8 · 5도↑ 도약 17%",
   "tags": [
    "3/4·9/8",
    "16분"
   ],
   "mod": false,
-  "image": "scores/135.png?v=19",
-  "pdf": "scores/135.pdf?v=19",
-  "thumb": "scores/thumb/135.jpg?v=19"
+  "image": "scores/135.png?v=20",
+  "pdf": "scores/135.pdf?v=20",
+  "thumb": "scores/thumb/135.jpg?v=20"
  },
  {
   "no": 136,
@@ -4853,14 +4853,14 @@ window.PIECES = [
    8
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 27음 · 모르덴트 4 · 5도↑ 도약 22%",
   "tags": [
    "9/8·12/8·6/8"
   ],
   "mod": false,
-  "image": "scores/136.png?v=19",
-  "pdf": "scores/136.pdf?v=19",
-  "thumb": "scores/thumb/136.jpg?v=19"
+  "image": "scores/136.png?v=20",
+  "pdf": "scores/136.pdf?v=20",
+  "thumb": "scores/thumb/136.jpg?v=20"
  },
  {
   "no": 137,
@@ -4891,14 +4891,14 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 6음 · 장식음 26음 · 모르덴트 9 · 5도↑ 도약 18%",
   "tags": [
    "4/4·5/8·3/4"
   ],
   "mod": false,
-  "image": "scores/137.png?v=19",
-  "pdf": "scores/137.pdf?v=19",
-  "thumb": "scores/thumb/137.jpg?v=19"
+  "image": "scores/137.png?v=20",
+  "pdf": "scores/137.pdf?v=20",
+  "thumb": "scores/thumb/137.jpg?v=20"
  },
  {
   "no": 138,
@@ -4929,15 +4929,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 23음 · 모르덴트 11 · 5도↑ 도약 19%",
   "tags": [
    "12/8·7/8·5/8",
    "조바꿈 B♭↔E♭"
   ],
   "mod": true,
-  "image": "scores/138.png?v=19",
-  "pdf": "scores/138.pdf?v=19",
-  "thumb": "scores/thumb/138.jpg?v=19"
+  "image": "scores/138.png?v=20",
+  "pdf": "scores/138.pdf?v=20",
+  "thumb": "scores/thumb/138.jpg?v=20"
  },
  {
   "no": 139,
@@ -4968,15 +4968,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 6음 · 장식음 34음 · 모르덴트 10 · 5도↑ 도약 19%",
   "tags": [
    "4/4·6/8",
    "빠른 템포"
   ],
   "mod": false,
-  "image": "scores/139.png?v=19",
-  "pdf": "scores/139.pdf?v=19",
-  "thumb": "scores/thumb/139.jpg?v=19"
+  "image": "scores/139.png?v=20",
+  "pdf": "scores/139.pdf?v=20",
+  "thumb": "scores/thumb/139.jpg?v=20"
  },
  {
   "no": 140,
@@ -5007,15 +5007,15 @@ window.PIECES = [
    7
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 3음 · 장식음 10음 · 모르덴트 7 · 5도↑ 도약 14%",
   "tags": [
    "7/8·5/8·3/4",
    "16분"
   ],
   "mod": false,
-  "image": "scores/140.png?v=19",
-  "pdf": "scores/140.pdf?v=19",
-  "thumb": "scores/thumb/140.jpg?v=19"
+  "image": "scores/140.png?v=20",
+  "pdf": "scores/140.pdf?v=20",
+  "thumb": "scores/thumb/140.jpg?v=20"
  },
  {
   "no": 141,
@@ -5046,14 +5046,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 21음 · 모르덴트 12 · 5도↑ 도약 13%",
   "tags": [
    "5/8·9/8·7/8"
   ],
   "mod": false,
-  "image": "scores/141.png?v=19",
-  "pdf": "scores/141.pdf?v=19",
-  "thumb": "scores/thumb/141.jpg?v=19"
+  "image": "scores/141.png?v=20",
+  "pdf": "scores/141.pdf?v=20",
+  "thumb": "scores/thumb/141.jpg?v=20"
  },
  {
   "no": 142,
@@ -5084,15 +5084,15 @@ window.PIECES = [
    5
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 29음 · 모르덴트 14 · 5도↑ 도약 16%",
   "tags": [
    "4/4·5/8",
    "시김새"
   ],
   "mod": false,
-  "image": "scores/142.png?v=19",
-  "pdf": "scores/142.pdf?v=19",
-  "thumb": "scores/thumb/142.jpg?v=19"
+  "image": "scores/142.png?v=20",
+  "pdf": "scores/142.pdf?v=20",
+  "thumb": "scores/thumb/142.jpg?v=20"
  },
  {
   "no": 143,
@@ -5123,14 +5123,14 @@ window.PIECES = [
    5
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 20음 · 모르덴트 6 · 5도↑ 도약 15%",
   "tags": [
    "12/8·5/8·6/8"
   ],
   "mod": false,
-  "image": "scores/143.png?v=19",
-  "pdf": "scores/143.pdf?v=19",
-  "thumb": "scores/thumb/143.jpg?v=19"
+  "image": "scores/143.png?v=20",
+  "pdf": "scores/143.pdf?v=20",
+  "thumb": "scores/thumb/143.jpg?v=20"
  },
  {
   "no": 144,
@@ -5161,15 +5161,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 31음 · 모르덴트 10 · 5도↑ 도약 19%",
   "tags": [
    "9/8·7/8",
    "조바꿈 D♭↔A♭"
   ],
   "mod": true,
-  "image": "scores/144.png?v=19",
-  "pdf": "scores/144.pdf?v=19",
-  "thumb": "scores/thumb/144.jpg?v=19"
+  "image": "scores/144.png?v=20",
+  "pdf": "scores/144.pdf?v=20",
+  "thumb": "scores/thumb/144.jpg?v=20"
  },
  {
   "no": 145,
@@ -5200,15 +5200,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 36음 · 모르덴트 6 · 5도↑ 도약 16%",
   "tags": [
    "6/8·4/4",
    "시김새"
   ],
   "mod": false,
-  "image": "scores/145.png?v=19",
-  "pdf": "scores/145.pdf?v=19",
-  "thumb": "scores/thumb/145.jpg?v=19"
+  "image": "scores/145.png?v=20",
+  "pdf": "scores/145.pdf?v=20",
+  "thumb": "scores/thumb/145.jpg?v=20"
  },
  {
   "no": 146,
@@ -5239,15 +5239,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 25음 · 모르덴트 6 · 5도↑ 도약 20%",
   "tags": [
    "7/8·5/8",
    "도약"
   ],
   "mod": false,
-  "image": "scores/146.png?v=19",
-  "pdf": "scores/146.pdf?v=19",
-  "thumb": "scores/thumb/146.jpg?v=19"
+  "image": "scores/146.png?v=20",
+  "pdf": "scores/146.pdf?v=20",
+  "thumb": "scores/thumb/146.jpg?v=20"
  },
  {
   "no": 147,
@@ -5278,14 +5278,14 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 3음 · 장식음 42음 · 모르덴트 6 · 5도↑ 도약 18%",
   "tags": [
    "4/4·5/8·7/8·3/4"
   ],
   "mod": false,
-  "image": "scores/147.png?v=19",
-  "pdf": "scores/147.pdf?v=19",
-  "thumb": "scores/thumb/147.jpg?v=19"
+  "image": "scores/147.png?v=20",
+  "pdf": "scores/147.pdf?v=20",
+  "thumb": "scores/thumb/147.jpg?v=20"
  },
  {
   "no": 148,
@@ -5314,15 +5314,15 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 44음 · 모르덴트 6 · 5도↑ 도약 17%",
   "tags": [
    "5/8·7/8",
    "빠른 템포"
   ],
   "mod": false,
-  "image": "scores/148.png?v=19",
-  "pdf": "scores/148.pdf?v=19",
-  "thumb": "scores/thumb/148.jpg?v=19"
+  "image": "scores/148.png?v=20",
+  "pdf": "scores/148.pdf?v=20",
+  "thumb": "scores/thumb/148.jpg?v=20"
  },
  {
   "no": 149,
@@ -5353,15 +5353,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 6음 · 장식음 23음 · 모르덴트 10 · 5도↑ 도약 14%",
   "tags": [
    "4/4·2/4",
    "F"
   ],
   "mod": true,
-  "image": "scores/149.png?v=19",
-  "pdf": "scores/149.pdf?v=19",
-  "thumb": "scores/thumb/149.jpg?v=19"
+  "image": "scores/149.png?v=20",
+  "pdf": "scores/149.pdf?v=20",
+  "thumb": "scores/thumb/149.jpg?v=20"
  },
  {
   "no": 150,
@@ -5392,15 +5392,15 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 3음 · 장식음 35음 · 모르덴트 10 · 5도↑ 도약 18%",
   "tags": [
    "4/4·5/8·3/4·6/8",
    "중급 종합"
   ],
   "mod": false,
-  "image": "scores/150.png?v=19",
-  "pdf": "scores/150.pdf?v=19",
-  "thumb": "scores/thumb/150.jpg?v=19"
+  "image": "scores/150.png?v=20",
+  "pdf": "scores/150.pdf?v=20",
+  "thumb": "scores/thumb/150.jpg?v=20"
  },
  {
   "no": 151,
@@ -9206,7 +9206,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 48음 · 모르덴트 5 · 트릴 1 · 5도↑ 도약 28%",
   "tags": [
    "5/8·3/4·4/4",
    "조바꿈 E♭→A♭"
@@ -9245,7 +9245,7 @@ window.PIECES = [
    7
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 4회 · 장식음 27음 · 모르덴트 10 · 트릴 1 · 5도↑ 도약 26%",
   "tags": [
    "7/8·4/4",
    "조바꿈 A♭↔D♭"
@@ -9286,7 +9286,7 @@ window.PIECES = [
    5
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 4회 · 장식음 35음 · 모르덴트 4 · 트릴 7 · 5도↑ 도약 32%",
   "tags": [
    "5/8→7/8→12/8",
    "조바꿈 E♭↔A♭"
@@ -9325,7 +9325,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 69음 · 모르덴트 13 · 5도↑ 도약 31%",
   "tags": [
    "4/4·3/4·2/4",
    "조바꿈 A♭→B♭"
@@ -9365,7 +9365,7 @@ window.PIECES = [
    6
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 4회 · 장식음 41음 · 모르덴트 5 · 트릴 3 · 5도↑ 도약 30%",
   "tags": [
    "6/8→9/8→4/4",
    "조바꿈 A♭↔E♭"
@@ -9409,7 +9409,7 @@ window.PIECES = [
    8
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 6회 · 장식음 31음 · 모르덴트 6 · 트릴 8 · 5도↑ 도약 26%",
   "tags": [
    "7/8·5/8·12/8·6/8",
    "조바꿈 A♭↔E♭"
@@ -9449,7 +9449,7 @@ window.PIECES = [
    8
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 4회 · 장식음 63음 · 모르덴트 19 · 5도↑ 도약 31%",
   "tags": [
    "4/4→6/8→3/4",
    "트릴",
@@ -9489,7 +9489,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 44음 · 모르덴트 6 · 트릴 2 · 5도↑ 도약 28%",
   "tags": [
    "3/4·5/8·7/8·4/4",
    "조바꿈 D♭→A♭"
@@ -9529,7 +9529,7 @@ window.PIECES = [
    8
   ],
   "midline": false,
-  "focus": "",
+  "focus": "박자 전환 4회 · 장식음 50음 · 모르덴트 17 · 트릴 1 · 5도↑ 도약 28%",
   "tags": [
    "4/4→7/8→3/4",
    "조바꿈 F↔B♭"
@@ -9568,7 +9568,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 35음 · 모르덴트 2 · 트릴 4 · 5도↑ 도약 25%",
   "tags": [
    "5/8·12/8·7/8·6/8",
    "조바꿈 G♭→D♭"
@@ -9607,7 +9607,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 31음 · 모르덴트 6 · 트릴 2 · 5도↑ 도약 26%",
   "tags": [
    "5/8·3/4·7/8·4/4"
   ],
@@ -9645,7 +9645,7 @@ window.PIECES = [
    7
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 3음 · 장식음 32음 · 모르덴트 4 · 5도↑ 도약 35%",
   "tags": [
    "7/8·4/4·5/8"
   ],
@@ -9681,7 +9681,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 37음 · 모르덴트 9 · 트릴 8 · 5도↑ 도약 26%",
   "tags": [
    "12/8·6/8·4/4"
   ],
@@ -9719,7 +9719,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 12음 · 장식음 42음 · 모르덴트 12 · 5도↑ 도약 31%",
   "tags": [
    "4/4·3/4·2/4·5/8"
   ],
@@ -9755,7 +9755,7 @@ window.PIECES = [
    5
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 42음 · 모르덴트 5 · 트릴 3 · 5도↑ 도약 24%",
   "tags": [
    "5/8·7/8·12/8"
   ],
@@ -9793,7 +9793,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 55음 · 모르덴트 5 · 트릴 3 · 5도↑ 도약 27%",
   "tags": [
    "6/8·9/8·4/4"
   ],
@@ -9829,7 +9829,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 12음 · 장식음 47음 · 모르덴트 11 · 5도↑ 도약 33%",
   "tags": [
    "3/4·5/8·4/4"
   ],
@@ -9865,7 +9865,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 42음 · 모르덴트 4 · 트릴 14 · 5도↑ 도약 25%",
   "tags": [
    "12/8·9/8·6/8"
   ],
@@ -9903,7 +9903,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 9음 · 장식음 29음 · 모르덴트 8 · 트릴 1 · 5도↑ 도약 29%",
   "tags": [
    "7/8·4/4"
   ],
@@ -9941,7 +9941,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 3음 · 장식음 33음 · 모르덴트 4 · 5도↑ 도약 24%",
   "tags": [
    "4/4·5/8·7/8·3/4"
   ],
@@ -9976,7 +9976,7 @@ window.PIECES = [
    5
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 1회 · 장식음 35음 · 모르덴트 6 · 트릴 16 · 5도↑ 도약 27%",
   "tags": [
    "9/8·12/8"
   ],
@@ -10014,7 +10014,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 3음 · 장식음 25음 · 모르덴트 14 · 트릴 2 · 5도↑ 도약 29%",
   "tags": [
    "6/8·5/8·7/8·4/4"
   ],
@@ -10050,7 +10050,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 9음 · 장식음 45음 · 모르덴트 6 · 트릴 9 · 5도↑ 도약 28%",
   "tags": [
    "4/4·9/8·6/8"
   ],
@@ -10086,7 +10086,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 33음 · 모르덴트 6 · 트릴 1 · 5도↑ 도약 28%",
   "tags": [
    "7/8·5/8·4/4"
   ],
@@ -10124,7 +10124,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 9음 · 장식음 34음 · 모르덴트 3 · 트릴 1 · 5도↑ 도약 33%",
   "tags": [
    "2/4·5/8·7/8·4/4"
   ],
@@ -10162,7 +10162,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 30음 · 모르덴트 6 · 트릴 11 · 5도↑ 도약 31%",
   "tags": [
    "12/8·4/4·5/8·6/8"
   ],
@@ -10198,7 +10198,7 @@ window.PIECES = [
    7
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 45음 · 모르덴트 5 · 트릴 1 · 5도↑ 도약 27%",
   "tags": [
    "5/8·3/4·7/8"
   ],
@@ -10236,7 +10236,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 51음 · 모르덴트 6 · 트릴 7 · 5도↑ 도약 25%",
   "tags": [
    "4/4·6/8·9/8"
   ],
@@ -10272,7 +10272,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 51음 · 모르덴트 8 · 트릴 4 · 5도↑ 도약 29%",
   "tags": [
    "5/8·12/8·4/4"
   ],
@@ -10310,7 +10310,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 9음 · 장식음 56음 · 모르덴트 5 · 트릴 3 · 5도↑ 도약 29%",
   "tags": [
    "7/8·5/8·3/4·4/4"
   ],
@@ -10346,7 +10346,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 34음 · 모르덴트 8 · 트릴 4 · 5도↑ 도약 26%",
   "tags": [
    "9/8·7/8·5/8"
   ],
@@ -10382,7 +10382,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 12음 · 장식음 51음 · 모르덴트 14 · 5도↑ 도약 28%",
   "tags": [
    "4/4·5/8"
   ],
@@ -10418,7 +10418,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 45음 · 모르덴트 5 · 트릴 4 · 5도↑ 도약 25%",
   "tags": [
    "5/8·7/8·6/8"
   ],
@@ -10456,7 +10456,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 3음 · 장식음 38음 · 모르덴트 5 · 5도↑ 도약 28%",
   "tags": [
    "4/4·7/8·5/8"
   ],
@@ -10494,7 +10494,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 27음 · 모르덴트 7 · 트릴 3 · 5도↑ 도약 25%",
   "tags": [
    "12/8·5/8·7/8·4/4"
   ],
@@ -10530,7 +10530,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 15음 · 장식음 59음 · 모르덴트 13 · 트릴 2 · 5도↑ 도약 28%",
   "tags": [
    "3/4·9/8·4/4"
   ],
@@ -10568,7 +10568,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 36음 · 모르덴트 5 · 트릴 1 · 5도↑ 도약 29%",
   "tags": [
    "7/8·4/4·5/8·6/8"
   ],
@@ -10604,7 +10604,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 41음 · 모르덴트 5 · 트릴 5 · 5도↑ 도약 25%",
   "tags": [
    "5/8·9/8·4/4"
   ],
@@ -10640,7 +10640,7 @@ window.PIECES = [
    7
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 31음 · 모르덴트 2 · 트릴 1 · 5도↑ 도약 30%",
   "tags": [
    "6/8·5/8·7/8"
   ],
@@ -10676,7 +10676,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 3음 · 장식음 41음 · 모르덴트 2 · 트릴 5 · 5도↑ 도약 25%",
   "tags": [
    "4/4·12/8·5/8"
   ],
@@ -10714,7 +10714,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 32음 · 모르덴트 5 · 트릴 2 · 5도↑ 도약 26%",
   "tags": [
    "9/8·5/8·7/8·4/4"
   ],
@@ -10750,7 +10750,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 35음 · 모르덴트 6 · 트릴 5 · 5도↑ 도약 30%",
   "tags": [
    "7/8·12/8·5/8"
   ],
@@ -10788,7 +10788,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 6음 · 장식음 51음 · 모르덴트 8 · 트릴 1 · 5도↑ 도약 30%",
   "tags": [
    "4/4·5/8·7/8·3/4"
   ],
@@ -10826,7 +10826,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 48음 · 모르덴트 8 · 트릴 2 · 5도↑ 도약 29%",
   "tags": [
    "5/8·6/8·9/8·4/4"
   ],
@@ -10864,7 +10864,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 30음 · 모르덴트 7 · 트릴 7 · 5도↑ 도약 29%",
   "tags": [
    "4/4·5/8·7/8·9/8"
   ],
@@ -10900,7 +10900,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 장식음 28음 · 모르덴트 4 · 트릴 11 · 5도↑ 도약 30%",
   "tags": [
    "12/8·7/8·5/8"
   ],
@@ -10936,7 +10936,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 12음 · 장식음 49음 · 모르덴트 11 · 트릴 1 · 5도↑ 도약 25%",
   "tags": [
    "4/4·5/8",
    "G 조표"
@@ -10973,7 +10973,7 @@ window.PIECES = [
    6
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 2회 · 3연음 6음 · 장식음 41음 · 모르덴트 11 · 트릴 1 · 5도↑ 도약 30%",
   "tags": [
    "4/4·7/8",
    "D 조표"
@@ -11012,7 +11012,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 장식음 43음 · 모르덴트 13 · 트릴 5 · 5도↑ 도약 27%",
   "tags": [
    "5/8·7/8·9/8·6/8"
   ],
@@ -11050,7 +11050,7 @@ window.PIECES = [
    8
   ],
   "midline": true,
-  "focus": "",
+  "focus": "박자 전환 3회 · 3연음 3음 · 장식음 48음 · 모르덴트 6 · 5도↑ 도약 29%",
   "tags": [
    "5/8·7/8·4/4·3/4",
    "실전 초견"
