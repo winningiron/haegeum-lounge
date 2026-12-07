@@ -887,7 +887,7 @@ window.LoungePlayer = (function () {
       D.tpTonic.textContent = midi ? noteName(midi) : '—';
       D.tpTonic.dataset.midi = midi;
     }
-    D.tpG.textContent = 'G3 · ' + hzOf(55).toFixed(1) + 'Hz';
+    D.tpG.textContent = 'F3 · ' + hzOf(53).toFixed(1) + 'Hz';
     D.tpC.textContent = 'C4 · ' + hzOf(60).toFixed(1) + 'Hz';
   }
 
@@ -896,7 +896,7 @@ window.LoungePlayer = (function () {
     const a4 = S.a4;
     const now = Sound.ctx.currentTime + 0.03;
     if (which === 'a4') Sound.tone(a4, now, 1.8, 0.14);
-    else if (which === 'g3') Sound.tone(hzOf(55), now, 1.8, 0.14);
+    else if (which === 'f3') Sound.tone(hzOf(53), now, 1.8, 0.14);
     else if (which === 'c4') Sound.tone(hzOf(60), now, 1.8, 0.14);
     else if (which === 'tonic') {
       const midi = +(D.tpTonic.dataset.midi || 72);
