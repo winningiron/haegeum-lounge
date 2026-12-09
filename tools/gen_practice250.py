@@ -41,7 +41,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 SCORES = os.path.join(REPO, 'scores')
 THUMBS = os.path.join(SCORES, 'thumb')
 SOURCE = os.path.join(REPO, 'tools', 'source')
-VER = 7        # 5: 2026-12-04 16분쉼표 리듬 패턴 다양화 · 6: 리듬·박자·선율 다양화 ·
+VER = 8        # 8: 2026-12-09 활 기호 제거 · 도약 축소(입문·중급 단계 옥타브 도약 0)
                # 7: 2026-12-06 단계명과 실제 박자 정합(중모리·자진모리 12/8, 굿거리 6/8·9/8,
                #    5/8·7/8 변박, 9연음 9/8을 그 단계 전 곡이 실제로 지나게)
 BASE_NO = 1400
@@ -265,8 +265,7 @@ def build_one_config(si, k, attempt):
         peak=peak, low=low, octave_seq=octave_seq,
         subito=(peaks[:1] if spec['tier'] >= 4 else []),
         sf=(P.pick_measure(rng, total, set(peaks), 2) if spec['tier'] >= 4 else []),
-        words=words, mix=recipe, grace_p=grace_p, bowing=True,
-        title='', tags=[])
+        words=words, mix=recipe, grace_p=grace_p, title='', tags=[])
     problems = g.check_line_plan(cfg)
     if problems:
         return None

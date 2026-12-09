@@ -815,7 +815,8 @@ def note_xml(p, dur, ntype, dot=False, rest=False, beams=None, slurs=None, ties=
     if fermata:
         nots.append("          <fermata/>")
     if bow:
-        nots.append(f"          <technical><{bow}-bow/></technical>")
+        # 2026-12-09 승철 님 지시 — 활 기호를 찍지 않는다 (넣을 자리도 없다)
+        pass
     orns = []
     if mordent:
         orns.append(f'<inverted-mordent placement="{ap}"/>')     # 윗모르덴트 (자기음-위음-자기음)
@@ -858,14 +859,60 @@ def wedge(w):
 # ----------------------------------------------------------------------------
 # 선율 엔진
 # ----------------------------------------------------------------------------
+def score_band(cfg):
+    """화면에 보이는 난이도 구간 (초급 1~120 · 중급 121~240 · 고급 241~360).
+
+    실전·모의고사(no 1401~)는 단계 tier 로 나눈다 — 1단계는 입문(초급),
+    2단계는 중급, 3단계부터 고급으로 본다.
+    """
+    tier = cfg.get('tier')
+    if tier:
+        lv = cfg.get('level')
+        if lv == '기초':
+            return '초급'
+        if lv == '중급':
+            return '중급'
+        return '고급'
+    no = cfg.get('no') or 0
+    if no <= 120:
+        return '초급'
+    if no <= 240:
+        return '중급'
+    return '고급'
+
+
+def leap_profile(cfg):
+    """한 곡에서 허용하는 도약 폭.
+
+    2026-12-09 승철 님 — "도약이 너무 많으면 안 된다. 한 옥타브 이상 뛰는 것은
+    초급에는 아예 없어야 하고, 중급부터는 진짜 간헐적으로 조금씩".
+
+    max_semi   한 번에 뛰는 반음 상한 (초급 6도까지 · 중급 7도까지 · 고급 7도까지)
+    phrase_max 프레이즈를 시작할 때 지금 자리에서 옮길 수 있는 계이름 칸
+    allow_oct  옥타브 도약(octave_seq)을 쓸 수 있는 곡인지
+    """
+    band = score_band(cfg)
+    if band == '초급':
+        return dict(max_semi=9, phrase_max=3, allow_oct=False)
+    if band == '중급':
+        return dict(max_semi=10, phrase_max=4, allow_oct=bool(cfg.get('octave_seq'))
+                    and bool(cfg.get('octave_ok')))
+    return dict(max_semi=11, phrase_max=5, allow_oct=bool(cfg.get('octave_seq')))
+
+
 class Melody:
-    def __init__(self, fifths, level, rng, lo=LOW_MIDI, hi=HIGH_MIDI, max_interval=None):
+    def __init__(self, fifths, level, rng, lo=LOW_MIDI, hi=HIGH_MIDI, max_interval=None,
+                 max_semi=None, phrase_max=None, band=None):
         self.fifths = fifths
         self.alters = key_alters(fifths)
         self.level = level
+        self.band = band or level
         self.rng = rng
         self.lo, self.hi = lo, hi          # 연습 음역 (기초는 좁게)
         self.max_interval = max_interval   # 기초: 1~2도, 1~3도처럼 제한
+        self.max_semi = max_semi           # 한 번에 뛰는 반음 상한 (도약 줄이기)
+        self.phrase_max = phrase_max       # 프레이즈 시작 때 옮길 수 있는 칸
+        self.sound_prev = None             # 실제로 마지막에 적힌 음(midi) — 소리로 이어지는 도약 감시
         self.dpos = 33          # A4 부근
         self.last_dir = 0
         self.same_dir = 0
@@ -913,13 +960,15 @@ class Melody:
 
     def choose_interval(self):
         r = self.rng
-        lv = self.level
-        if lv == '기초':
-            table = [(1, 0.42), (2, 0.30), (3, 0.18), (4, 0.10)]
-        elif lv == '중급':
-            table = [(1, 0.34), (2, 0.26), (3, 0.20), (4, 0.12), (5, 0.08)]
-        else:
-            table = [(1, 0.24), (2, 0.20), (3, 0.20), (4, 0.16), (5, 0.10), (6, 0.06), (7, 0.04)]
+        # 2026-12-09 — 큰 도약(6도·7도)의 무게를 낮춰 순차 진행 중심으로 되돌렸다.
+        # 화면 난이도 구간(초급·중급·고급)까지 함께 본다 — 음악 단계(기초·중급·고급)보다
+        # 사용자가 고르는 구간이 실제로 느끼는 난이도다.
+        tables = {
+            '초급': [(1, 0.46), (2, 0.31), (3, 0.16), (4, 0.055), (5, 0.015)],
+            '중급': [(1, 0.42), (2, 0.30), (3, 0.17), (4, 0.08), (5, 0.03)],
+            '고급': [(1, 0.32), (2, 0.25), (3, 0.20), (4, 0.13), (5, 0.065), (6, 0.025), (7, 0.01)],
+        }
+        table = tables.get(self.band) or tables.get(self.level) or tables['중급']
         if self.max_interval:
             table = [(sp, w) for sp, w in table if sp <= self.max_interval] or [(1, 1.0)]
         x = r.random()
@@ -996,8 +1045,10 @@ class Melody:
                 cand += _step
                 if self.in_range(cand):
                     break
+        # 2026-12-09 — 한 번에 뛰는 폭을 반음 상한 안으로 줄인다 (초급은 옥타브 도약 없음)
         if chord_end:
             cand = self.snap_chord(cand)
+        cand, d, span = self.limit_leap(cand, d, span)
         # 같은 음 반복 최소화
         if cand == self.dpos and r.random() < 0.9:
             cand = cand + (1 if d > 0 else -1)
@@ -1013,6 +1064,73 @@ class Melody:
             self.last_interval = abs(cand - self.dpos)
         self.dpos = cand
         return cand
+
+    def limit_leap(self, cand, d, span):
+        """한 번에 뛰는 음정을 반음 상한(max_semi) 안으로 줄인다.
+
+        음역 반사를 마친 뒤에도 상한을 넘으면 폭을 한 칸씩 줄이고, 그래도 넘으면
+        방향을 뒤집어 본다. 난수를 쓰지 않으므로 리듬·박자 흐름은 그대로다.
+        """
+        cap = self.max_semi
+        if not cap:
+            return cand, d, span
+        base = self.midi(self.dpos)
+        prev = self.sound_prev
+
+        def ok(c2):
+            if not self.in_range(c2):
+                return False
+            if abs(self.midi(c2) - base) > cap:
+                return False
+            return prev is None or abs(self.midi(c2) - prev) <= cap
+
+        if ok(cand):
+            return cand, d, span
+        for dd in (d, -d):
+            for sp2 in range(span - 1, 0, -1):
+                c2 = self.dpos + dd * sp2
+                if ok(c2):
+                    return c2, dd, sp2
+        for dd in (d, -d):
+            c2 = self.dpos + dd
+            if ok(c2):
+                return c2, dd, 1
+        return self.dpos, d, 0
+
+    def limit_target(self, target, span=None):
+        """프레이즈 시작·꼭짓점처럼 자리를 직접 옮길 때, 지금 자리에서
+        너무 멀지 않게 당긴다 (칸 수 phrase_max · 반음 max_semi)."""
+        span = self.phrase_max if span is None else span
+        step = -1 if target > self.dpos else 1
+        t = target
+        n = 0
+        while t != self.dpos and n < 40:
+            far = abs(t - self.dpos) > (span or 99)
+            dm = self.midi(t)
+            wide = bool(self.max_semi) and (
+                abs(dm - self.midi(self.dpos)) > self.max_semi or
+                (self.sound_prev is not None
+                 and abs(dm - self.sound_prev) > self.max_semi))
+            if not far and not wide:
+                break
+            t += step
+            n += 1
+        return t if self.in_range(t) else target
+
+    def goto_midi(self, midi_target):
+        """꼭짓점·저취 마디: 그 음높이 자리로 옮기되 한 번에 뛰는 폭은 상한 안에서 당긴다."""
+        t = self.dpos_near(midi_target)
+        if not self.in_range(t):
+            # 조표 때문에 그 음높이 자리가 음역 밖이면(예: E♭의 A3=A♭3) 안쪽으로 당긴다
+            step = 1 if t < 33 else -1
+            for _ in range(14):
+                t += step
+                if self.in_range(t):
+                    break
+        if not self.in_range(t):
+            t = self.dpos
+        self.dpos = self.limit_target(t, span=99)
+        return self.dpos
 
     def snap_chord(self, dpos):
         pcs = self.chord_pcs if self.rng.random() < 0.7 else self.dom_pcs
@@ -1053,25 +1171,30 @@ class Melody:
             self.phrase_off = off
             target = 33 + off + r.choice([-1, 0, 0, 1])
         if self.in_range(target):
+            target = self.limit_target(target)
             self.dpos = target
         self.last_dir = 0
         self.same_dir = 0
         self.last_interval = 0
 
-    def tonic_near(self):
-        # 토닉 음 중 현재 위치에서 가장 가까운 것
-        best = None
-        for c in range(LOW_MIDI, HIGH_MIDI + 1):
-            # dpos 로 변환
-            pass
-        for dpos in range(26, 43):
+    def tonic_near(self, ref=None):
+        """현재 위치(또는 ref 자리)에서 가장 가까운 토닉. 도약 상한(max_semi)을 넘으면
+        그 안에서 가장 가까운 토닉을 고른다."""
+        ref = self.dpos if ref is None else ref
+        best, cap_best = None, None
+        for dpos in range(20, 55):
             if not self.in_range(dpos):
                 continue
             p = self.pitch_of(dpos)
-            if midi_of(*p) % 12 == self.tpc:
-                if best is None or abs(dpos - self.dpos) < abs(best - self.dpos):
-                    best = dpos
-        return best if best is not None else self.dpos
+            if midi_of(*p) % 12 != self.tpc:
+                continue
+            if best is None or abs(dpos - ref) < abs(best - ref):
+                best = dpos
+            if self.max_semi is None or \
+                    abs(self.midi(dpos) - self.midi(ref)) <= self.max_semi:
+                if cap_best is None or abs(dpos - ref) < abs(cap_best - ref):
+                    cap_best = dpos
+        return cap_best if cap_best is not None else (best if best is not None else self.dpos)
 
 
 # ----------------------------------------------------------------------------
@@ -1208,8 +1331,11 @@ class PieceBuilder:
         self.base_fifths = KEY_FIFTHS[cfg['key']]
         self.fifths = self.base_fifths      # 마디마다 조바꿈에 따라 바뀐다
         lo, hi = cfg.get('midi_range', (LOW_MIDI, HIGH_MIDI))
+        _leap = leap_profile(cfg)
         self.mel = Melody(self.fifths, cfg['level'], self.rng, lo=lo, hi=hi,
-                          max_interval=cfg.get('max_interval'))
+                          max_interval=cfg.get('max_interval'),
+                          max_semi=_leap['max_semi'], phrase_max=_leap['phrase_max'],
+                          band=score_band(cfg))
         self.measures = []
         self.features = set()
         self.prev_pattern = None
@@ -1351,6 +1477,7 @@ class PieceBuilder:
         assert total == METER_TOTAL[meter], (meter, pattern_txt, total)
         lv = self.cfg['level']
         r = self.rng
+        prev_sound = self.mel.sound_prev      # 앞 마디 마지막 음 (쉼표로 바꿀 때 도약 감시용)
 
         # --- 피치 배정 ---
         note_items = [it for it in items if not it['rest']]
@@ -1369,6 +1496,26 @@ class PieceBuilder:
         seq_targets = None
         if seq and len(seq.get('src') or ()) >= len(note_items) and note_items:
             seq_targets = [d + seq['shift'] for d in seq['src'][:len(note_items)]]
+            if not all(self.mel.in_range(d) for d in seq_targets):
+                # 2026-12-09 — 음역을 벗어나는 시퀀스는 한 음만 옥타브로 옮기지 않는다
+                # (그 한 음이 옥타브 도약이 된다). 무리 전체를 옥타브로 옮겨도 안 되면
+                # 시퀀스를 포기하고 선율 엔진에 맡긴다.
+                seq_targets = None
+            elif (self.mel.max_semi and self.mel.sound_prev is not None
+                  and abs(seq.get('shift') or 0) != 7):
+                # 시퀀스로 들어가는 첫 음(앞 붙임줄 음이 시퀀스 자리를 하나 먹는다)이
+                # 앞 마디 끝에서 너무 멀면 그 시퀀스를 접는다 (2026-12-09).
+                lead = 0
+                for _it in items:
+                    if _it['rest']:
+                        continue
+                    if 'pitch' in _it:
+                        lead += 1
+                        continue
+                    break
+                entry = seq_targets[min(lead, len(seq_targets) - 1)]
+                if abs(self.mel.midi(entry) - self.mel.sound_prev) > self.mel.max_semi:
+                    seq_targets = None
         for idx_it, it in enumerate(items):
             if it['rest']:
                 it['pitch'] = None
@@ -1388,6 +1535,7 @@ class PieceBuilder:
             it['dpos'] = dpos
             it['pitch'] = self.mel.pitch_of(dpos)
             it['alter'] = it['pitch'][2]
+            self.mel.sound_prev = midi_of(*it['pitch'])
         if seq_targets is not None and note_items:
             # 다음 마디가 이어서 자연스럽게 흐르도록 선율 엔진의 자리를 옮겨 둔다
             last = note_items[-1]
@@ -1397,10 +1545,11 @@ class PieceBuilder:
                 self.mel.last_dir = 1 if last['dpos'] > prev[-1]['dpos'] else -1
                 self.mel.last_interval = abs(last['dpos'] - prev[-1]['dpos'])
 
-        # 마지막 음은 토닉으로 (최종 마디)
+        # 마지막 음은 토닉으로 (최종 마디) — 앞 음에서 반음 상한 안에 있는 토닉을 고른다
         if is_final and note_items:
             last = note_items[-1]
-            self.mel.dpos = self.mel.tonic_near()
+            _prev = [n for n in note_items[:-1] if 'dpos' in n]
+            self.mel.dpos = self.mel.tonic_near(_prev[-1]['dpos'] if _prev else None)
             last['dpos'] = self.mel.dpos
             last['pitch'] = self.mel.pitch_of(self.mel.dpos)
 
@@ -1515,22 +1664,14 @@ class PieceBuilder:
                 self.pending_tie = last['pitch']
                 self.tie_src = last
 
-        # --- 활 방향: 프레이즈 첫 음은 당김활(내활) ---
-        # (꾸밈표·악센트가 이미 붙은 음은 표시가 겹치므로 건너뛴다)
-        if self.cfg.get('bowing') and mnum % 4 == 1:
-            for it in items:
-                if it['rest'] or it.get('grace'):
-                    continue
-                if any(it.get(k) for k in ('mordent', 'mordent_low', 'trill', 'accent', 'tenuto', 'stacc')):
-                    break
-                it['bow'] = 'down'
-                break
+        # --- 활 방향: 2026-12-09 승철 님 지시로 활 기호(내림활·올림활)를 넣지 않는다 ---
 
         # --- 빔 ---
         apply_beams(items, meter, groups)
         enforce_slur_starts(items, meter, groups)
         # --- 16분쉼표 리듬 다양화 (2026-12-04 승철 님 지시) ---
-        diversify_rest16(items, meter, groups, self._restvar)
+        diversify_rest16(items, meter, groups, self._restvar, self.mel.max_semi,
+                         prev_sound)
         return items
 
     def add_graces(self, items, lv, meter, groups=None, mnum=0):
@@ -1853,7 +1994,7 @@ def _fix_slur_pairs(items):
                                  if x != 'start'] or None
 
 
-def diversify_rest16(items, meter, groups, state):
+def diversify_rest16(items, meter, groups, state, max_semi=None, prev_midi=None):
     """한 박 안의 16분쉼표 리듬을 네 가지 꼴로 돌려 쓴다. 반환: 바꾼 박 수.
 
     state 는 곡 하나가 쓰는 이어지는 자리표 {'A': (A) 차례, 'B': (B) 쉼표 자리,
@@ -1893,6 +2034,23 @@ def diversify_rest16(items, meter, groups, state):
             return False                     # 장식음이 붙은 음은 그대로 둔다
         if i == last_note:
             return False                     # 마디 끝 음(다음 마디 타이)은 그대로
+        if max_semi:
+            # 이 음을 쉼표로 바꾸면 앞뒤 음이 맞닿아 도약이 커진다 (2026-12-09)
+            j = i - 1
+            while j >= 0 and items[j].get('grace'):
+                j -= 1
+            k = i + 1
+            while k < len(items) and (items[k].get('grace') or items[k]['rest']):
+                k += 1
+            before = None
+            if j >= 0 and not items[j]['rest']:
+                before = midi_of(*items[j]['pitch'])
+            elif j < 0:
+                before = prev_midi          # 마디 첫 자리면 앞 마디 마지막 음
+            if before is not None and k < len(items):
+                b2 = midi_of(*items[k]['pitch'])
+                if abs(b2 - before) > max_semi:
+                    return False
         # 슬러는 옮겨도 된다 — 쉼표를 가로지르게 되면 아래에서 그 슬러만 지운다.
         if any(it.get(k) for k in ('tie', 'mordent', 'mordent_low', 'trill',
                                    'stacc', 'accent', 'tenuto', 'bow')):
@@ -2247,7 +2405,9 @@ def _build_piece(cfg, per_system, breaks_at, slur_place):
                 plans[ph_start + 3]['seq_shift'] = shift
 
     # 한 옥타브 위(내림 활 옥타브 도약) 시퀀스: 지정한 마디부터 앞 두 마디를 그대로
-    for start in (cfg.get('octave_seq') or ()):
+    # 2026-12-09 — 초급에는 아예 넣지 않고(도약 0), 중급·고급도 지정한 곡만 쓴다.
+    oct_seq = list(cfg.get('octave_seq') or ()) if leap_profile(cfg)['allow_oct'] else []
+    for start in oct_seq:
         for k in range(2):
             a_i, c_i = start - 1 + k, start + 1 + k
             if not (0 <= a_i < len(plans) and 0 <= c_i < len(plans)):
@@ -2269,11 +2429,19 @@ def _build_piece(cfg, per_system, breaks_at, slur_place):
                 b.set_key(key_changes[mnum])
             if mnum % 4 == 1 and mnum > 1:
                 b.mel.phrase_start(near=bool(cfg.get('phrase_near')))
+            if mnum in (cfg.get('octave_leap') or ()):
+                # 간허적인 옥타브 도약 — 지정한 마디 프레이즈 첫머리만 (중급·고급 몇 곡)
+                _dir = 7 if b.mel.dpos <= 33 else -7
+                if not b.mel.in_range(b.mel.dpos + _dir):
+                    _dir = -_dir
+                if b.mel.in_range(b.mel.dpos + _dir):
+                    b.mel.dpos += _dir
+                    b.mel.last_dir = -1 if _dir > 0 else 1
             if mnum in (cfg.get('peak') or {}):
-                b.mel.dpos = b.mel.dpos_near(cfg['peak'][mnum])
+                b.mel.goto_midi(cfg['peak'][mnum])
                 b.mel.last_dir = -1
             if mnum in (cfg.get('low') or {}):
-                b.mel.dpos = b.mel.dpos_near(cfg['low'][mnum])
+                b.mel.goto_midi(cfg['low'][mnum])
                 b.mel.last_dir = 1
             seq = None
             if _pl.get('seq_of') is not None:

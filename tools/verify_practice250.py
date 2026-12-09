@@ -36,8 +36,8 @@ def verify(cfg):
         g.validate_xml(xml, cfg)
     except AssertionError as e:
         errs.append(str(e))
-    if '<down-bow' not in xml and '<up-bow' not in xml:
-        errs.append('활 기호 없음')
+    if '<down-bow' in xml or '<up-bow' in xml:
+        errs.append('활 기호 남음 (2026-12-09 제거 지시)')
     try:
         gbad, _used = check_grouping.check_piece(cfg, use_timeline=True)
     except Exception as e:

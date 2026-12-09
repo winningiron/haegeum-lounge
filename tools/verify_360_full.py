@@ -31,8 +31,8 @@ def job(cfg):
     try:
         xml, _b, mxs = g.build_piece(cfg, breaks_at=g.line_breaks(cfg))
         g.validate_xml(xml, cfg)
-        if cfg.get('bowing') and '<down-bow' not in xml and '<up-bow' not in xml:
-            errs.append('활 기호 없음')
+        if '<down-bow' in xml or '<up-bow' in xml:
+            errs.append('활 기호 남음')
         bad, _used = check_grouping.check_piece(cfg, use_timeline=True)
         if bad:
             errs.append(f"박 묶음 {len(bad)} {bad[:2]}")
