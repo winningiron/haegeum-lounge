@@ -199,7 +199,7 @@
     $$(`.card[data-no="${no}"]`).forEach((c) => c.classList.toggle('is-done', d));
     renderProg('progScores', pieces);
     renderProg('progPractice', PRACTICE);
-    if (document.body.dataset.view === 'scores') renderChips();
+    if (currentViewName() === 'scores') renderChips();
     updatePracticeChipCounts();
     if (state.marksPiece === no) syncModalMarks(no);
   }
@@ -336,7 +336,9 @@
     const keyOrder = ['E♭', 'A♭', 'B♭', 'D♭', 'F', 'G♭', 'G', 'D'];
     const kc = {};
     pieces.forEach(p => { if (p.key) kc[p.key] = (kc[p.key] || 0) + 1; });
-    const keyText = keyOrder.filter(k => kc[k]).map(k => `${k} ${kc[k]}`).join(' · ') || 'E♭·A♭·B♭·D♭·F·G♭·G·D';
+    const keyText = keyOrder.filter(k => kc[k])
+      .map(k => `<span class="kw">${k} ${kc[k]}</span>`).join(' · ')
+      || 'E♭·A♭·B♭·D♭·F·G♭·G·D';
     $('#heroStats').innerHTML = [
       `<span class="stat">초견연습 <b>${pieces.length}</b>곡</span>`,
       `<span class="stat">실전·모의고사 <b>${PRACTICE.length}</b>곡 · E♭ <b>${PR_META.eb}</b></span>`,
@@ -851,6 +853,9 @@
       el.classList.toggle('is-hidden', k !== name);
     });
     if (levelTabs) levelTabs.classList.toggle('is-hidden', name !== 'scores');
+    // 초견연습 360곡 진도 패널은 초견연습 화면에서만 보인다 (다른 탭 맨 아래에 남지 않게)
+    const progS = document.querySelector('#progScores');
+    if (progS) progS.classList.toggle('is-hidden', name !== 'scores');
     const filtersEl = document.querySelector('#filters');
     if (filtersEl) filtersEl.classList.toggle('is-hidden', name !== 'scores');
     const examRow = document.querySelector('#examRow');
@@ -1425,6 +1430,10 @@
     examPrefs: () => (state.src === 'practice' ? { prep: pPrep(), mode: pMode() } : null),
     setPracticeKind: (kind) => { state.pType = kind; renderPractice(); }
   };
+
+  // 첫 화면(해시 없이 연 경우)에도 보기 상태를 정해 둔다 — 카드·악보에서
+  // ★ 다시 보기를 눌렀을 때 상단 필터 줄의 복습 숫자가 바로 갱신되도록.
+  if (!document.body.dataset.view) document.body.dataset.view = 'scores';
 
   renderStats();
   render();

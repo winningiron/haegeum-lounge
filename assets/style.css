@@ -65,6 +65,8 @@ a{color:inherit}
   padding:7px 14px;font-size:13px;color:var(--ink-2);box-shadow:0 1px 0 rgba(28,26,23,.03)
 }
 .stat b{color:var(--ink);font-weight:700}
+/* 조표별 곡 수가 'D' 와 '3' 처럼 줄바꿈돼 낯설게 보이지 않게 항목 단위로 묶는다 */
+.stat .kw{white-space:nowrap}
 
 /* ---------- tabs ---------- */
 .tabs{

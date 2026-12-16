@@ -1191,7 +1191,8 @@ window.LoungePlayer = (function () {
         if (!v.cnt || v.cnt < 3) return;
         const cents = Math.abs(v.sum / v.cnt);
         const bad = v.bad / v.cnt;
-        if (cents > 25 || bad > 0.4) shake.push({ m: +m + 1, cents: Math.round(v.sum / v.cnt) });
+        // 세션의 마디 키는 타임라인의 마디 번호(bar.n, 1부터)를 그대로 쓴다
+        if (cents > 25 || bad > 0.4) shake.push({ m: +m, cents: Math.round(v.sum / v.cnt) });
       });
     }
     shake.sort((a, b) => Math.abs(b.cents) - Math.abs(a.cents));
