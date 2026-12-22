@@ -324,30 +324,6 @@
   }
 
   /* ---------------- render ---------------- */
-  function renderStats() {
-    const bars = pieces.map(p => p.bars).filter(Boolean);
-    const staggers = pieces.map(p => (p.lines ? p.lines.length : 0)).filter(Boolean);
-    const barText = bars.length
-      ? (Math.min(...bars) === Math.max(...bars) ? `${Math.min(...bars)}` : `${Math.min(...bars)}~${Math.max(...bars)}`)
-      : '35~56';
-    const sysText = staggers.length
-      ? (Math.min(...staggers) === Math.max(...staggers) ? `${Math.min(...staggers)}` : `${Math.min(...staggers)}~${Math.max(...staggers)}`)
-      : '7';
-    const keyOrder = ['E♭', 'A♭', 'B♭', 'D♭', 'F', 'G♭', 'G', 'D'];
-    const kc = {};
-    pieces.forEach(p => { if (p.key) kc[p.key] = (kc[p.key] || 0) + 1; });
-    const keyText = keyOrder.filter(k => kc[k])
-      .map(k => `<span class="kw">${k} ${kc[k]}</span>`).join(' · ')
-      || 'E♭·A♭·B♭·D♭·F·G♭·G·D';
-    $('#heroStats').innerHTML = [
-      `<span class="stat">초견연습 <b>${pieces.length}</b>곡</span>`,
-      `<span class="stat">실전·모의고사 <b>${PRACTICE.length}</b>곡 · E♭ <b>${PR_META.eb}</b></span>`,
-      `<span class="stat">초견연습 <b>${barText}</b>마디 · <b>${sysText}</b>단</span>`,
-      `<span class="stat">음역 <b>A3~C6</b></span>`,
-      `<span class="stat">조표 <b>${keyText}</b></span>`
-    ].join('');
-  }
-
   function render() {
     const lv = LEVELS[state.level] || LEVELS['전체'];
     $('#levelTitle').textContent = state.level;
@@ -1435,7 +1411,6 @@
   // ★ 다시 보기를 눌렀을 때 상단 필터 줄의 복습 숫자가 바로 갱신되도록.
   if (!document.body.dataset.view) document.body.dataset.view = 'scores';
 
-  renderStats();
   render();
   renderRoadmap();
   if (PRACTICE.length) {
